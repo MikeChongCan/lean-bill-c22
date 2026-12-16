@@ -21,6 +21,15 @@ run_cmd do
     if (`C22).isPrefixOf owner then
       if let .axiomInfo _ := info then
         throwError "local axiom {name} in {owner}"
+      -- Lean generates an unsafe getObjTagNat implementation for each
+      -- inductive’s safe ctorIdx. Check the compiler registration too.
+      let generatedTag := name == name.getPrefix.str "_impl" &&
+        (isCtorIdxCore? env name.getPrefix).isSome &&
+        Compiler.getImplementedBy? env name.getPrefix == some name
+      if (info.isUnsafe && !generatedTag) || info.isPartial then
+        throwError "unsafe or partial declaration {name} in {owner}"
+      if let .opaqueInfo _ := info then
+        throwError "opaque declaration {name} in {owner}"
       for dep in ← collectAxioms name do
         unless allowed.contains dep do
           throwError "{owner} declaration {name} depends on forbidden axiom {dep}"

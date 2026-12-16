@@ -13,7 +13,7 @@ def Expression.Limited (x : Expression) : Prop :=
   x.conveysMeaning ∧ x.methodAndPlaceProtected ∧
     (x.restrictivePurpose ∨ x.effectOnProtectedValues)
 
-/-- A provider wants to publish the fact of an order in ordinary prose.
+/-- A provider wants to publish the fact of an order or invitation in ordinary prose.
 SAAIA 14 targets the content of this communication. -/
 def Case.publication (a : Case) (effect : Prop) : Expression :=
   ⟨True, True, a.Barred, effect⟩
@@ -36,9 +36,19 @@ theorem conditional_permission_can_limit (k : Case) (o : MinisterialOrder) (effe
     (present : k.provider.order = some o)
     (effective : k.timeline.PartTwoTiming o.made k.today (.effect o.forCommencement))
     (terms : k.disclosure =
-      ⟨False, False, some ⟨k.today, .conditional False, True, False⟩⟩) :
+      ⟨False, False, some ⟨k.today, .conditional False, True, False, False⟩, none⟩) :
     (k.publication effect).Limited := by
-  refine ⟨trivial, trivial, .inl ⟨o, present, effective, ?_⟩⟩
+  refine ⟨trivial, trivial, .inl ⟨.order o, ?_, effective, ?_⟩⟩
+  · simp [Case.subject, terms, present]
   simp [terms, Permission.Covers]
+
+theorem invitation_barred (k : Case) (day : Day)
+    (invited : k.disclosure = ⟨False, False, none, some day⟩)
+    (active : k.timeline.PartTwoInForce day) (sent : day ≤ k.today) : k.Barred := by
+  obtain ⟨a, b, ha, hb, ab, bd⟩ := active
+  refine ⟨.invitation day, by simp [Case.subject, invited],
+    ⟨⟨a, ha, Nat.le_trans ab bd⟩, sent, ⟨a, b, ha, hb, ab, Nat.le_trans bd sent⟩,
+      .inl ⟨a, b, ha, hb, ab, bd⟩⟩, ?_⟩
+  simp [invited]
 
 end C22

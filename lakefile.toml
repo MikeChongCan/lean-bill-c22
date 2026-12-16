@@ -5,3 +5,4 @@ moreLeanArgs = ["-DwarningAsError=true"]
 [[lean_lib]]
 name = "C22"
 roots = ["C22", "C22.Audit"]
+globs = ["C22", "C22.+"]

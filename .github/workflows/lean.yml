@@ -11,3 +11,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: leanprover/lean-action@v1
+      - run: lake env leanchecker C22 C22.Audit

@@ -20,6 +20,9 @@ def Guarantee.section : Guarantee → Nat
   | .fundamentalJustice => 7
   | .fairTrial => 11
 
+inductive Locus where
+  | statute | instrument
+
 /-- The record and additional findings concern one file. The bill has no override. -/
 structure Merits where
   decision : Decision
@@ -27,6 +30,9 @@ structure Merits where
   speech : Expression
   deprivation : Deprivation
   charge : Charge
+  /-- Authority.slaight and Authority.eldridge. Does the Act itself
+  impose the limit, or did a discretionary choice introduce it? -/
+  requiredByAct : Guarantee → Prop
   declaration : Option Override := none
 
 def Merits.file (m : Merits) := m.decision.facts.file
@@ -51,20 +57,52 @@ def Merits.Shielded (m : Merits) (r : Guarantee) : Prop :=
 def Merits.Inconsistent (m : Merits) : Prop :=
   ¬ m.division.Valid m.file.measure ∨ ∃ r, m.Violates r ∧ ¬ m.Shielded r
 
+def Merits.Statutory (m : Merits) (g : Guarantee) : Prop :=
+  m.file.measure.part = .one ∨ m.requiredByAct g
+
+/-- Attribute each limit separately. Part 1 tests only the statute. -/
+def Merits.DefectAt (m : Merits) : Locus → Prop
+  | .statute => ¬ m.division.Valid m.file.measure ∨
+      ∃ g, m.Violates g ∧ ¬ m.Shielded g ∧ m.Statutory g
+  | .instrument => ∃ g, m.Violates g ∧ ¬ m.Shielded g ∧ ¬ m.Statutory g
+
+theorem defect_location (m : Merits) :
+    m.Inconsistent ↔ m.DefectAt .statute ∨ m.DefectAt .instrument := by
+  constructor
+  · rintro (bad | ⟨g, h, live⟩)
+    · exact .inl (.inl bad)
+    by_cases law : m.Statutory g
+    · exact .inl (.inr ⟨g, h, live, law⟩)
+    · exact .inr ⟨g, h, live, law⟩
+  · rintro ((bad | ⟨g, h, live, _⟩) | ⟨g, h, live, _⟩)
+    · exact .inl bad
+    all_goals exact .inr ⟨g, h, live⟩
+
 theorem federalism_survives (m : Merits) (h : ¬ m.division.Valid m.file.measure) :
-    m.Inconsistent := .inl h
+    m.DefectAt .statute := .inl h
 
 theorem override_expires (m : Merits) (o : Override) (present : m.declaration = some o)
     (h : 5 ≤ o.yearsElapsed) (r : Guarantee) : ¬ m.Shielded r := by
   simp [Merits.Shielded, present, Override.Effective, Nat.not_lt.mpr h]
 
-/-- The retention claim here challenges a duty as applied. Facial challenges
+/-- The retention or capability claim here challenges a duty as applied. Facial challenges
 before implementation are outside this route. -/
+def Merits.Applied (m : Merits) : Prop :=
+  match m.file.context with
+  | .retention r => m.decision.facts.compelledPreservation r
+  | .capability => m.file.provider.Compelled m.file.timeline m.file.today
+      .capability m.file.instrument
+  | _ => True
+
 def Merits.DeclarationWins (m : Merits) : Prop :=
-  m.file.CanBeHeard .declaration ∧ m.Inconsistent ∧
-    match m.file.context with
-    | .retention r => m.decision.facts.compelledPreservation r
-    | _ => True
+  m.file.CanBeHeard .declaration ∧ m.Inconsistent ∧ m.Applied
+
+/-- Authority.englishMontreal, checked through the Court’s case in brief.
+The court may acknowledge a breach during an override. Its choice does
+not enter DefectAt, NoForce or personal relief. -/
+def Merits.DeclaresDespiteOverride (m : Merits) (g : Guarantee) (courtGrants : Prop) : Prop :=
+  m.file.CanBeHeard .declaration ∧ m.Applied ∧ m.Violates g ∧ m.Shielded g ∧
+    m.Statutory g ∧ courtGrants
 
 /-- Authority.schachter and Authority.ontarioG. -/
 inductive Relief where
@@ -87,20 +125,25 @@ def RemedyFindings.Fits (f : RemedyFindings) : Relief → Prop
 
 /-- Authority.ontarioG 111-114, 133 and 135. Only the inconsistent extent is
 affected. Elapsed time runs from the declaration. -/
-def RemedyFindings.NoForce (f : RemedyFindings) (m : Merits)
+def RemedyFindings.NoForce (f : RemedyFindings) (m : Merits) (atFault : Locus)
     (form : Relief) (delay elapsed : Nat) : Prop :=
-  m.file.timeline.Enacted m.file.today ∧ m.Inconsistent ∧ f.Fits form ∧
+  m.file.timeline.Enacted m.file.today ∧ m.DefectAt atFault ∧ f.Fits form ∧
     (delay = 0 ∨ (f.governmentProvedCompellingInterest ∧
-      f.governmentProvedDuration delay ∧ f.courtGrantsSuspension)) ∧ delay ≤ elapsed
+      f.governmentProvedDuration delay ∧ f.courtGrantsSuspension)) ∧ delay ≤ elapsed ∧
+    (atFault = .instrument → ∃ t, m.file.ExistingTarget t ∧
+      match t with
+      | .regulation r => r.duty.WithinAct
+      | .order o => o.duty.WithinAct
+      | .disclosure .. => True)
 
-theorem no_unsupported_delay (f : RemedyFindings) (m : Merits)
-    (form : Relief) (delay elapsed : Nat) (h : f.NoForce m form delay elapsed)
+theorem no_unsupported_delay (f : RemedyFindings) (m : Merits) (l : Locus)
+    (form : Relief) (delay elapsed : Nat) (h : f.NoForce m l form delay elapsed)
     (missing : ¬ f.governmentProvedCompellingInterest) : delay = 0 :=
   h.2.2.2.1.resolve_right (fun p => missing p.1)
 
-theorem tailored_first (f : RemedyFindings) (m : Merits) (delay elapsed : Nat)
+theorem tailored_first (f : RemedyFindings) (m : Merits) (l : Locus) (delay elapsed : Nat)
     (fits : f.Fits .sever ∨ f.Fits .readDown ∨ f.Fits .readIn) :
-    ¬ f.NoForce m .strike delay elapsed := fun h => h.2.2.1 fits
+    ¬ f.NoForce m l .strike delay elapsed := fun h => h.2.2.1 fits
 
 structure PersonalClaim where
   merits : Merits

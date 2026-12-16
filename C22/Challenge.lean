@@ -29,8 +29,9 @@ inductive Route
 
 /-- The person or group that sues. -/
 structure Claimant where
-  /-- The law affects the claimant's own rights. A company cannot simply rely on the privacy rights
-  of its customers. -/
+  /-- Being affected differs from holding another person's rights.
+  Authority.rogers allowed a provider to argue subscribers' interests in
+  one production case. Authority.bigM concerns an accused attacking the law. -/
   directlyAffected : Prop
   /-- The court grants public interest standing. It weighs three factors together: a serious issue,
   a genuine interest, and a reasonable and effective way to bring the case (Authority.downtown and
@@ -65,14 +66,14 @@ structure DemandApplication where
   inReceivingDistrict : Prop
 
 /-- The provider is the claimant when the claimant is a provider. Disclosure
-concerns this provider's order. The context tests the enabling statute, while
+concerns this provider’s order or invitation. The context tests the enabling statute, while
 the actual instrument can go beyond it. -/
 structure Case where
   timeline : Timeline
   today : Day
   provider : ProviderStatus
   instrument : Instrument
-  disclosure : Disclosure := ⟨False, False, none⟩
+  disclosure : Disclosure := ⟨False, False, none, none⟩
   claimant : Claimant
   context : Context
   scope : context.WithinStatute
@@ -85,35 +86,43 @@ structure Case where
   communicated : Option Day := none
   extensionGranted : Prop := False
   evidence : Guarantee → Evidence := fun _ => {}
-  /-- The proceeding for the particular Part 2 provision being challenged. -/
+  /-- The proceeding for the particular provision being challenged. -/
   proceeding : Option Proceeding := none
   demand : Option DemandApplication := none
 
 def Case.measure (k : Case) := k.context.measure
 
-def Case.Barred (k : Case) : Prop :=
-  ∃ o, k.provider.order = some o ∧ k.disclosure.Barred o k.timeline k.today
+def Case.subject (k : Case) : Option Subject :=
+  match k.disclosure.invitation with
+  | some day => some (.invitation day)
+  | none => k.provider.order.map Subject.order
 
-/-- For retention, review the provider's regulation or order. For capabilities,
-review its order. For secrecy, review its section 15 decision. -/
+def Case.Barred (k : Case) : Prop :=
+  ∃ s, k.subject = some s ∧ k.disclosure.Barred s k.timeline k.today
+
 inductive Target where
   | regulation (r : Regulation)
   | order (o : MinisterialOrder)
-  | disclosure (o : MinisterialOrder) (d : DisclosureDecision)
+  | disclosure (subject : Subject) (d : DisclosureDecision)
+
+/-- An ultra vires term can differ from the permitted comparator, but the
+kind of duty must match. -/
+def Context.matchesDuty : Context → Duty → Bool
+  | .retention _, .retain _ | .capability, .capability => true
+  | _, _ => false
 
 def Case.target (k : Case) : Option Target := do
-  match k.context, k.instrument with
-  | .retention _, .regulation => return .regulation (← k.provider.regulation)
-  | .retention _, .order =>
+  if let .secrecy := k.context then
+    return .disclosure (← k.subject) (← k.disclosure.decision)
+  match k.instrument with
+  | .regulation =>
+    let r ← k.provider.regulation
+    guard (k.context.matchesDuty r.duty)
+    return .regulation r
+  | .order =>
     let o ← k.provider.order
-    let .retain _ := o.duty | none
+    guard (k.context.matchesDuty o.duty)
     return .order o
-  | .capability, .order =>
-    let o ← k.provider.order
-    let .capability := o.duty | none
-    return .order o
-  | .secrecy, .order => return .disclosure (← k.provider.order) (← k.disclosure.decision)
-  | _, _ => none
 
 def Target.made : Target → Day
   | .regulation r => r.made
@@ -142,14 +151,29 @@ def Case.inTime (k : Case) (t : Target) : Prop :=
     t.made ≤ start ∧ start ≤ k.today ∧
       (t.HasDeadline k → k.extensionGranted ∨ k.today ≤ start + 30)
 
+/-- For a permissible term, test that very term. An unlawful term can
+still be reviewed against a permitted statutory comparator. -/
+def Duty.context : Duty → Context
+  | .retain r => .retention r
+  | .capability => .capability
+
+def Case.SameTerm (k : Case) (d : Duty) : Prop :=
+  d.WithinAct → k.context = d.context
+
+/-- The target already exists. For a decision, its subject must predate
+it or arise the same day. -/
+def Case.ExistingTarget (k : Case) (t : Target) : Prop :=
+  k.target = some t ∧ k.timeline.PartTwoTiming t.made k.today .review ∧
+  match t with
+  | .disclosure s d => d.Follows s k.timeline
+  | .regulation r => k.SameTerm r.duty
+  | .order o => k.SameTerm o.duty
+
 /-- A made instrument can be challenged before it applies if the court finds
-the dispute ripe. A section 15 decision needs an existing order. Section 14(c)
+the dispute ripe. A section 15 decision needs an existing subject. Section 14(c)
 also covers past orders, so the order need not still be operative. -/
 def Case.Reviewable (k : Case) (t : Target) : Prop :=
-  k.target = some t ∧ k.timeline.PartTwoTiming t.made k.today .review ∧
-  (match t with
-    | .disclosure o d => d.Follows o k.timeline
-    | _ => True) ∧
+  k.ExistingTarget t ∧
   k.claimant.HasStanding ∧ k.ripe ∧ k.inTime t ∧
   (k.claimant.isProvider → t.NeedsNotice k → k.noticeGiven t.made) ∧
   (∀ day, k.writtenNoticeWithCopy = some day → t.made ≤ day ∧ day ≤ k.today)
@@ -171,9 +195,16 @@ def Case.CanBeHeard (k : Case) : Route → Prop
   | .criminalCase =>
     match k.measure.part with
     | .one => k.timeline.PartOneInForce k.today ∧
-        ∃ g, (k.evidence g).usedAgainstAccused ∧ (k.evidence g).producedByPower
+        ((k.measure = .confirmationDemand ∧ k.claimant.isProvider ∧
+          k.proceeding = some .confirmation0197) ∨
+          ∃ g, (k.evidence g).usedAgainstAccused ∧ (k.evidence g).producedByPower)
     | .two => k.timeline.PartTwoInForce k.today ∧
         (k.proceeding = some .prosecution41 ∨ ∃ g, (k.evidence g).Connected)
+
+theorem confirmation_prosecution (k : Case) (demand : k.measure = .confirmationDemand)
+    (active : k.timeline.PartOneInForce k.today) (provider : k.claimant.isProvider)
+    (charge : k.proceeding = some .confirmation0197) : k.CanBeHeard .criminalCase := by
+  simp [Case.CanBeHeard, demand, Measure.part, active, provider, charge]
 
 theorem part_two_criminal (k : Case) (part : k.measure.part = .two)
     (active : k.timeline.PartTwoInForce k.today)
