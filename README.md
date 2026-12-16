@@ -146,8 +146,8 @@ decisions explain why the answer matters.
 - [Bykovets] reached that result for a police request for an IP address.
 - [Reeves] held that taking a computer took away control of its data even before police read it.
 
-Both examples assume users can reasonably expect privacy in the stored data.
-In the winning example, the court accepts the *Reeves* argument about loss of control.
+All three examples assume users can reasonably expect privacy in the stored data.
+In both winning examples, the court accepts the *Reeves* argument about loss of control.
 It also finds that the rule covers too many people to be reasonable.
 In the losing example, the court finds no state intrusion when the provider alone stores the data.
 Police still need separate authority to get the data.
@@ -182,7 +182,7 @@ proves a point, the side that had to prove it loses that point.
 | `subscriber_defect` | A judge-approved search breaches section 8 if the court finds too many false alarms. |
 | `confirmation_open` | The model does not decide if a police demand for a yes or no answer is a search. |
 | `capability_open` | The model does not decide if requiring access tools breaches section 8. |
-| `premises_do_not_decide` | The same storage facts allow a win or a loss for the challenger. |
+| `premises_do_not_decide` | On the same storage facts, the challenger can win against the Act, win against the regulation alone or lose both challenges. |
 | `retention_win_requires_duty` | The model requires a binding duty for a win over actual storage. |
 
 Five measures lack individual approval. They are police and CSIS demands,

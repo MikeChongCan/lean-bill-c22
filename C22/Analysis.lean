@@ -182,6 +182,27 @@ theorem reeves_violation (m : Merits) (r : RetentionRule)
   exact ⟨reeves_infringement m.decision r privacy theory ip forced purpose control breadth wide,
     unsaved⟩
 
+/-- The operative duty supplies the very instrument needed for a declaration. -/
+theorem retention_target (m : Merits) (r : RetentionRule)
+    (target : m.file.context = .retention r) (forced : m.decision.facts.compelledPreservation r) :
+    m.HasTarget .instrument := by
+  change m.file.provider.Compelled m.file.timeline m.file.today (.retain r) m.file.instrument at forced
+  unfold ProviderStatus.Compelled at forced
+  cases kind : m.file.instrument <;> rw [kind] at forced
+  · obtain ⟨_, _, _, x, present, term, timing, meets, _⟩ := forced
+    refine ⟨.regulation x, ⟨?_, ⟨timing.1, timing.2.1, trivial⟩, ?_⟩, meets.1⟩
+    · simp [Case.target, target, kind, present, term, Context.matchesDuty, guard]
+    · change m.file.SameTerm x.duty
+      rw [term]
+      exact fun _ => target
+  · obtain ⟨x, present, active, term⟩ := forced
+    refine ⟨.order x, ⟨?_, ⟨active.1.1, active.1.2.1, trivial⟩, ?_⟩, active.2.1.1⟩
+    · simp [Case.target, target, kind, present, term, Context.matchesDuty, guard]
+    · change m.file.SameTerm x.duty
+      rw [term]
+      exact fun _ => target
+
+open scoped Classical in
 theorem one_path_to_win (m : Merits) (r : RetentionRule)
     (target : m.file.context = .retention r) (heard : m.file.CanBeHeard .declaration)
     (live : ¬ m.Shielded .privacy)
@@ -192,25 +213,33 @@ theorem one_path_to_win (m : Merits) (r : RetentionRule)
     (control : m.decision.facts.lossOfControl r)
     (breadth : BreadthAnalogy m.decision) (wide : m.decision.facts.coversManyNonSuspects r)
     (unsaved : m.decision.record.Unsaved .privacy (.retention r)) :
-    m.DeclarationWins := by
-  refine ⟨heard, .inr ⟨.privacy,
-    reeves_violation m r target privacy theory ip forced purpose control breadth wide unsaved,
-    live⟩, ?_⟩
-  unfold Merits.Applied
-  rw [target]
-  exact forced
+    m.DeclarationWins (if m.requiredByAct .privacy then .statute else .instrument) := by
+  have violation := reeves_violation m r target privacy theory ip forced purpose control
+    breadth wide unsaved
+  have applied : m.Applied := by
+    unfold Merits.Applied
+    rw [target]
+    exact forced
+  split
+  · next law =>
+      exact ⟨heard, .inr ⟨.privacy, violation, live, .inr law⟩, applied, trivial⟩
+  · next choice =>
+      refine ⟨heard, ⟨.privacy, violation, live, ?_⟩, applied, retention_target m r target forced⟩
+      rintro (part | law)
+      · simp [Case.measure, target, Context.measure, Measure.part] at part
+      · exact choice law
 
 theorem retention_win_requires_duty (m : Merits) (r : RetentionRule)
-    (target : m.file.context = .retention r) (win : m.DeclarationWins) :
+    (target : m.file.context = .retention r) {l : Locus} (win : m.DeclarationWins l) :
     MustRetain m.file.timeline m.file.today m.file.provider := by
-  have h := win.2.2
+  have h := win.2.2.1
   unfold Merits.Applied at h
   rw [target] at h
   exact actual_duty m.decision.facts r h
 
 theorem capability_requires_part_two (m : Merits) (target : m.file.context = .capability)
-    (win : m.DeclarationWins) : m.file.timeline.PartTwoInForce m.file.today := by
-  have h := win.2.2
+    {l : Locus} (win : m.DeclarationWins l) : m.file.timeline.PartTwoInForce m.file.today := by
+  have h := win.2.2.1
   unfold Merits.Applied at h
   rw [target] at h
   change m.file.provider.Compelled _ _ .capability _ at h
@@ -371,6 +400,11 @@ theorem example_violation : (sampleMerits exampleFile true).Violates .privacy :=
     (fun _ _ _ _ => .inl ⟨rfl, rfl⟩) rfl example_compelled trivial trivial
     (sample_breadth _) rfl id
 
+theorem example_act_stands : ¬ (sampleMerits exampleFile true).DefectAt .statute := by
+  rintro (bad | ⟨_, _, _, h | h⟩)
+  · exact bad trivial
+  all_goals cases h
+
 /-- The term is authorized and the reasons otherwise adequate. The Act
 permits a different choice. Only the selected term breaches the Charter. -/
 theorem charter_regulation_falls :
@@ -388,29 +422,27 @@ theorem charter_regulation_falls :
     · rintro ⟨_, h, _⟩
       cases h
     · rintro (h | h) <;> cases h
-  refine ⟨v, r, rfl, heard, ⟨exampleFile.scope, trivial, trivial, by decide⟩, trivial,
-    example_violation, defect, ?_, unconstitutional_regulation v r heard
+  exact ⟨v, r, rfl, heard, ⟨exampleFile.scope, trivial, trivial, by decide⟩, trivial,
+    example_violation, defect, example_act_stands, unconstitutional_regulation v r heard
       ((defect_location _).mpr (.inr defect))⟩
-  rintro (bad | ⟨_, _, _, h | h⟩)
-  · exact bad trivial
-  all_goals cases h
 
 /-- Hypothetical only. An override of section 8 leaves a choice to
 acknowledge the statutory breach. Neither choice disables the law. -/
 theorem declaration_without_invalidation :
     ∃ m : Merits, m.DeclaresDespiteOverride .privacy True ∧
       ¬ m.DeclaresDespiteOverride .privacy False ∧
+      ¬ m.DeclarationWins .statute ∧
       ∀ f : RemedyFindings, ∀ form delay elapsed, ¬ f.NoForce m .statute form delay elapsed := by
   let o : Override := ⟨fun _ n => n = 8, True, 0⟩
   let m := { sampleMerits exampleFile true with
     requiredByAct := fun _ => True, declaration := some o }
   have shield : m.Shielded .privacy :=
     ⟨o, rfl, rfl, trivial, by decide, .inr ⟨by decide, by decide⟩⟩
-  refine ⟨m, ⟨⟨⟨0, rfl, by decide⟩, .inl trivial, trivial⟩, example_compelled,
-    example_violation, shield,
-    .inr trivial, trivial⟩, fun h => h.2.2.2.2.2, ?_⟩
-  intro f form delay elapsed h
-  rcases h.2.1 with bad | ⟨g, ⟨limit, _⟩, live, _⟩
+  suffices ok : ¬ m.DefectAt .statute by
+    exact ⟨m, ⟨⟨⟨0, rfl, by decide⟩, .inl trivial, trivial⟩, example_compelled,
+      example_violation, shield, .inr trivial, trivial⟩, fun h => h.2.2.2.2.2,
+      fun h => ok h.2.1, fun _ _ _ _ h => ok h.2.1⟩
+  rintro (bad | ⟨g, ⟨limit, _⟩, live, _⟩)
   · exact bad trivial
   cases g with
   | privacy => exact live shield
@@ -418,23 +450,40 @@ theorem declaration_without_invalidation :
   | fundamentalJustice => exact limit.1
   | fairTrial => obtain ⟨_, _, _, denied⟩ := limit; exact denied
 
+/-- Only attribution changes between the two wins. -/
 theorem premises_do_not_decide :
     (∃ m : Merits, m.decision.facts = commonFacts exampleFile ∧ RetentionPrivacy m.decision.record ∧
       ReevesTheory m.decision.facts m.decision.record ∧ BreadthAnalogy m.decision ∧
-      m.DeclarationWins) ∧
+      m.file.target = some (.regulation ipRegulation) ∧
+      m.DeclarationWins .instrument ∧ ¬ m.DefectAt .statute ∧
+      ({ m with requiredByAct := fun _ => True } : Merits).DeclarationWins .statute) ∧
     (∃ m : Merits, m.decision.facts = commonFacts exampleFile ∧ RetentionPrivacy m.decision.record ∧
-      StorageTheory m.decision.facts m.decision.record ∧ ¬ m.Inconsistent) := by
+      StorageTheory m.decision.facts m.decision.record ∧ ¬ m.Inconsistent ∧
+      ∀ l, ¬ m.DeclarationWins l) := by
   have privacy (b) : RetentionPrivacy (sampleDecision exampleFile b).record := fun _ _ => .inl rfl
   have theory : ReevesTheory (commonFacts exampleFile) (sampleDecision exampleFile true).record :=
     fun _ _ _ _ => .inl ⟨rfl, rfl⟩
-  refine ⟨⟨sampleMerits exampleFile true, rfl, privacy true, theory, sample_breadth _, ?_⟩,
-    ⟨sampleMerits exampleFile false, rfl, privacy false, fun _ _ _ => ⟨rfl, rfl⟩,
-      storage_survives exampleFile ipRule rfl⟩⟩
-  apply one_path_to_win (sampleMerits exampleFile true) ipRule rfl
-    ⟨⟨0, rfl, by decide⟩, .inl trivial, trivial⟩ _
-    (privacy true) theory rfl example_compelled trivial trivial (sample_breadth _) rfl id
-  rintro ⟨_, h, _⟩
-  cases h
+  let m := sampleMerits exampleFile true
+  have win (law : Prop) :=
+    one_path_to_win { m with requiredByAct := fun _ => law } ipRule rfl
+      ⟨⟨0, rfl, Nat.zero_le _⟩, .inl trivial, trivial⟩ (by rintro ⟨_, h, _⟩; cases h)
+      (privacy true) theory rfl example_compelled trivial trivial (sample_breadth _) rfl id
+  have ok := storage_survives exampleFile ipRule rfl
+  refine ⟨⟨m, rfl, privacy true, theory, sample_breadth _, rfl, ?_, example_act_stands, ?_⟩,
+    ⟨sampleMerits exampleFile false, rfl, privacy false, fun _ _ _ => ⟨rfl, rfl⟩, ok, ?_⟩⟩
+  · simpa only [m, sampleMerits, ite_eq_right (id : ¬ False)] using win False
+  · simpa only [ite_eq_left trivial] using win True
+  · intro l h
+    apply ok
+    rw [defect_location]
+    cases l
+    · exact .inl h.2.1
+    · exact .inr h.2.1
+
+theorem instrument_win_does_not_imply_statute :
+    ¬ ∀ m : Merits, m.DeclarationWins .instrument → m.DeclarationWins .statute := by
+  obtain ⟨⟨m, _, _, _, _, _, win, valid, _⟩, _⟩ := premises_do_not_decide
+  exact fun all => valid (all m win).2.1
 
 theorem common_facts_conflict (d : Decision) (h : d.facts = commonFacts exampleFile) :
     ¬ ((ReevesTheory d.facts d.record ∨ StateAgentTheory d.facts d.record ∨

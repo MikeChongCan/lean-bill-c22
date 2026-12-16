@@ -39,7 +39,7 @@ def Authority.source : Authority → Source
   | .englishMontreal => ⟨"English Montreal School Board v Quebec, 2026 SCC 41",
       some "Case in Brief, breakdown on declarations", .secondary, .settled⟩
   | .rogers => ⟨"R v Rogers Communications, 2016 ONSC 70", some "38", .judgment, .background⟩
-  | .bigM => ⟨"R v Big M Drug Mart, [1985] 1 SCR 295", some "p 314", .judgment, .background⟩
+  | .bigM => ⟨"R v Big M Drug Mart, [1985] 1 SCR 295", some "pp 313-314", .judgment, .background⟩
   | .montreal => ⟨"Montréal v 2952-1366 Québec, 2005 SCC 62", some "72", .judgment, .settled⟩
   | .cbc2011 => ⟨"CBC v Canada, 2011 SCC 2", some "33-37", .judgment, .settled⟩
   | .firearms => ⟨"Reference re Firearms Act, 2000 SCC 31", some "27", .judgment, .settled⟩

@@ -94,11 +94,21 @@ def Merits.Applied (m : Merits) : Prop :=
       .capability m.file.instrument
   | _ => True
 
-def Merits.DeclarationWins (m : Merits) : Prop :=
-  m.file.CanBeHeard .declaration ∧ m.Inconsistent ∧ m.Applied
+/-- A constitutional remedy against an instrument must concern the existing
+term tested on the merits. An unlawful term can still face statutory review. -/
+def Merits.HasTarget (m : Merits) : Locus → Prop
+  | .statute => True
+  | .instrument => ∃ t, m.file.ExistingTarget t ∧
+      match t with
+      | .regulation r => r.duty.WithinAct
+      | .order o => o.duty.WithinAct
+      | .disclosure .. => True
+
+def Merits.DeclarationWins (m : Merits) (l : Locus) : Prop :=
+  m.file.CanBeHeard .declaration ∧ m.DefectAt l ∧ m.Applied ∧ m.HasTarget l
 
 /-- Authority.englishMontreal, checked through the Court’s case in brief.
-The court may acknowledge a breach during an override. Its choice does
+The court may acknowledge a statutory breach during an override. Its choice does
 not enter DefectAt, NoForce or personal relief. -/
 def Merits.DeclaresDespiteOverride (m : Merits) (g : Guarantee) (courtGrants : Prop) : Prop :=
   m.file.CanBeHeard .declaration ∧ m.Applied ∧ m.Violates g ∧ m.Shielded g ∧
@@ -130,11 +140,7 @@ def RemedyFindings.NoForce (f : RemedyFindings) (m : Merits) (atFault : Locus)
   m.file.timeline.Enacted m.file.today ∧ m.DefectAt atFault ∧ f.Fits form ∧
     (delay = 0 ∨ (f.governmentProvedCompellingInterest ∧
       f.governmentProvedDuration delay ∧ f.courtGrantsSuspension)) ∧ delay ≤ elapsed ∧
-    (atFault = .instrument → ∃ t, m.file.ExistingTarget t ∧
-      match t with
-      | .regulation r => r.duty.WithinAct
-      | .order o => o.duty.WithinAct
-      | .disclosure .. => True)
+    m.HasTarget atFault
 
 theorem no_unsupported_delay (f : RemedyFindings) (m : Merits) (l : Locus)
     (form : Relief) (delay elapsed : Nat) (h : f.NoForce m l form delay elapsed)
