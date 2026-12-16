@@ -47,11 +47,10 @@ def Facts.compelledPreservation (f : Facts) (r : RetentionRule) : Prop :=
 
 theorem actual_duty (f : Facts) (r : RetentionRule) (h : f.compelledPreservation r) :
     MustRetain f.file.timeline f.file.today f.file.provider := by
-  refine ⟨h.1, ?_⟩
-  have applied := h.2
-  cases e : f.file.instrument <;> rw [e] at applied
-  · exact .inl applied.1
-  · exact .inr applied.1
+  unfold Facts.compelledPreservation ProviderStatus.Compelled at h
+  cases e : f.file.instrument <;> rw [e] at h
+  · exact .inl h.1
+  · exact .inr h.1
 
 /-- A separate comparator for emergency interception of private communications. -/
 structure Interception where
@@ -118,7 +117,7 @@ def ConfirmationAnalogy (d : Decision) : Prop :=
 
 /-- Authority.tse by analogy only. The actual order must compel this category. -/
 def Facts.SecretRetention (f : Facts) (r : RetentionRule) : Prop :=
-  f.file.instrument = .order ∧ f.compelledPreservation r ∧ f.file.disclosure.Barred
+  f.file.instrument = .order ∧ f.compelledPreservation r ∧ f.file.Barred
 
 def SecretAnalogy (d : Decision) : Prop :=
   ∀ r, d.facts.SecretRetention r → Measure.orderSecrecy.laterNotice = some false →
@@ -150,13 +149,15 @@ theorem urgent_notice (d : Decision) (analog : UrgentAnalogy d) (i : Information
 theorem secret_requires_operative (f : Facts) (r : RetentionRule)
     (h : f.SecretRetention r) :
     f.file.timeline.Enacted f.file.today ∧
-    ∃ o, f.file.provider.order = some o ∧ o.duty = .retain r ∧ o.Operative f.file.today := by
+    ∃ o, f.file.provider.order = some o ∧ o.duty = .retain r ∧
+      o.Operative f.file.timeline f.file.today := by
   obtain ⟨kind, forced, _⟩ := h
-  obtain ⟨⟨a, s, ha, _, early, active⟩, applied⟩ := forced
-  rw [kind] at applied
-  obtain ⟨⟨o, ho, ok, _⟩, x, hx, term⟩ := applied
+  unfold Facts.compelledPreservation ProviderStatus.Compelled at forced
+  rw [kind] at forced
+  obtain ⟨⟨o, ho, ok, _⟩, x, hx, term⟩ := forced
   cases ho.symm.trans hx
-  exact ⟨⟨a, ha, Nat.le_trans early active⟩, o, ho, term, ok⟩
+  obtain ⟨a, ha, early⟩ := ok.1.1
+  exact ⟨⟨a, ha, Nat.le_trans early ok.1.2.1⟩, o, ho, term, ok⟩
 
 theorem secret_notice (d : Decision) (analog : SecretAnalogy d) (r : RetentionRule)
     (active : d.facts.SecretRetention r) (gap : d.facts.noOtherAccountability (.retention r))

@@ -35,7 +35,7 @@ def Merits.Infringes (m : Merits) : Guarantee → Prop
   | .privacy => m.decision.record.SectionEight m.file.context
   | .speech =>
     match m.file.context with
-    | .secrecy => (m.file.disclosure.publication m.speech.effectOnProtectedValues).Limited
+    | .secrecy => (m.file.publication m.speech.effectOnProtectedValues).Limited
     | _ => m.speech.Limited
   | .fundamentalJustice => m.deprivation.SectionSeven
   | .fairTrial => ∃ p, m.file.proceeding = some p ∧ m.charge.SectionEleven p ∧

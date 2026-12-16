@@ -102,7 +102,7 @@ This ranking is an opinion, not a Lean result. The government's Charter Statemen
 - **After a confirmation demand:** a provider can apply in writing within five business days
   of receipt. For a police demand, it must notify the officer before the answer is due and
   apply to a judge in the district of receipt. For CSIS, it must apply to the Federal Court
-  before the answer is due. It must first notify the employee and the judge, using Form 0.2
+  before the answer is due. It must first notify a CSIS employee and the judge, using Form 0.2
   for the judge.
 - **After a regulation or order:** the Federal Court can review it. It can cancel one bad regulation or order while the law stays. For an order or decision, the usual deadline is 30 days after communication, subject to extension. Section 17 also requires a provider to give the Minister written notice with a copy of the notice of application at least 15 clear days before filing.
   Under [section 27 of the Interpretation Act](https://laws-lois.justice.gc.ca/PDF/I-21.pdf),

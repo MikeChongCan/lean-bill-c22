@@ -45,17 +45,18 @@ theorem excessive_period (v : Review) (r : Regulation)
 theorem regulation_made (v : Review) (h : v.RegulationFalls) :
     ∃ r, v.file.target = some (.regulation r) ∧ r.made ≤ v.file.today := by
   obtain ⟨r, heard, _⟩ := h
-  exact ⟨r, heard.1, heard.2.2.1⟩
+  exact ⟨r, heard.1, heard.2.1.2.1⟩
 
 /-- Interpretation Act 27(1), (2) and (5). With both ordinary deadlines,
 the last notice day is 14 days after communication. -/
 theorem notice_window (k : Case) (t : Target) (heard : k.Reviewable t)
     (provider : k.claimant.isProvider) (required : t.NeedsNotice k)
-    (ordinary : ¬ k.extendedOrExempt) (start : Day) (sent : k.communicated = some start) :
+    (limited : t.HasDeadline k) (ordinary : ¬ k.extensionGranted)
+    (start : Day) (sent : k.communicated = some start) :
     ∃ day, k.writtenNoticeWithCopy = some day ∧ t.made ≤ day ∧ day ≤ start + 14 := by
-  obtain ⟨_, _, _, _, _, _, time, notice, _⟩ := heard
+  obtain ⟨_, _, _, _, _, time, notice, _⟩ := heard
   obtain ⟨day, copy, existsAlready, lead⟩ := notice provider required
-  have deadline := ((time start sent).2.2.resolve_left ordinary)
+  have deadline := ((time start sent).2.2 limited).resolve_left ordinary
   refine ⟨day, copy, existsAlready, ?_⟩
   unfold Day at *
   omega
@@ -63,13 +64,13 @@ theorem notice_window (k : Case) (t : Target) (heard : k.Reviewable t)
 theorem notice_after_assent (k : Case) (t : Target) (heard : k.Reviewable t)
     (provider : k.claimant.isProvider) (required : t.NeedsNotice k) :
     ∃ day, k.writtenNoticeWithCopy = some day ∧ k.timeline.Enacted day := by
-  obtain ⟨_, ⟨a, s, ha, _, early, active⟩, _, _, _, _, _, notice, _⟩ := heard
+  obtain ⟨_, ⟨⟨a, ha, early⟩, _⟩, _, _, _, _, notice, _⟩ := heard
   obtain ⟨day, copy, existsAlready, _⟩ := notice provider required
-  exact ⟨day, copy, a, ha, Nat.le_trans early (Nat.le_trans active existsAlready)⟩
+  exact ⟨day, copy, a, ha, Nat.le_trans early existsAlready⟩
 
 theorem review_requires_existing_target (k : Case) (heard : k.CanBeHeard .saaiaReview) :
-    ∃ t, k.target = some t ∧ k.timeline.PartTwoInForce t.made ∧ t.made ≤ k.today := by
+    ∃ t, k.target = some t ∧ k.timeline.Enacted t.made ∧ t.made ≤ k.today := by
   obtain ⟨t, h⟩ := heard
-  exact ⟨t, h.1, h.2.1, h.2.2.1⟩
+  exact ⟨t, h.1, h.2.1.1, h.2.1.2.1⟩
 
 end C22

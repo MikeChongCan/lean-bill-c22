@@ -15,7 +15,7 @@ def Expression.Limited (x : Expression) : Prop :=
 
 /-- A provider wants to publish the fact of an order in ordinary prose.
 SAAIA 14 targets the content of this communication. -/
-def Disclosure.publication (a : Disclosure) (effect : Prop) : Expression :=
+def Case.publication (a : Case) (effect : Prop) : Expression :=
   ⟨True, True, a.Barred, effect⟩
 
 /-- Authority.oakes. The government bears the burden throughout section 1. -/
@@ -27,14 +27,18 @@ theorem disproportional_limit (d : Decision) (r : Guarantee) (c : Context)
   fun p => h (d.law.oakes r c p).2.2
 
 theorem secrecy_turns_on_section_one (d : Decision) (effect : Prop)
-    (ban : d.facts.file.disclosure.Barred) :
-    ((d.facts.file.disclosure.publication effect).Limited ∧ d.record.Unsaved .speech .secrecy) ↔
+    (ban : d.facts.file.Barred) :
+    ((d.facts.file.publication effect).Limited ∧ d.record.Unsaved .speech .secrecy) ↔
       ¬ d.record.proved .government (.justification .speech) .secrecy :=
   ⟨And.right, fun h => ⟨⟨trivial, trivial, .inl ban⟩, h⟩⟩
 
-theorem conditional_permission_can_limit (day : Day) (effect : Prop) :
-    let a : Disclosure := ⟨False, False, some ⟨day, .conditional False, True⟩⟩
-    (a.publication effect).Limited := by
-  simp [Disclosure.publication, Expression.Limited, Disclosure.Barred, Permission.Covers]
+theorem conditional_permission_can_limit (k : Case) (o : MinisterialOrder) (effect : Prop)
+    (present : k.provider.order = some o)
+    (effective : k.timeline.PartTwoTiming o.made k.today (.effect o.forCommencement))
+    (terms : k.disclosure =
+      ⟨False, False, some ⟨k.today, .conditional False, True, False⟩⟩) :
+    (k.publication effect).Limited := by
+  refine ⟨trivial, trivial, .inl ⟨o, present, effective, ?_⟩⟩
+  simp [terms, Permission.Covers]
 
 end C22

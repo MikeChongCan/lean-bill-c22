@@ -34,6 +34,20 @@ def Timeline.PartOneInForce (t : Timeline) (today : Day) : Prop :=
 def Timeline.PartTwoInForce (t : Timeline) (today : Day) : Prop :=
   ∃ a d, t.royalAssent = some a ∧ t.partTwoStart = some d ∧ a ≤ d ∧ d ≤ today
 
+inductive InstrumentUse where
+  | review
+  | effect (forCommencement : Prop)
+
+/-- Federal Interpretation Act s. 7. After assent, advance action must serve
+commencement. Ordinary obligations take effect only once Part 2 starts. The
+model excludes any early effects strictly needed to prepare for commencement.
+It assumes storage is an ordinary duty. Review can precede binding effect. -/
+def Timeline.PartTwoTiming (t : Timeline) (made today : Day) (use : InstrumentUse) : Prop :=
+  t.Enacted made ∧ made ≤ today ∧
+    match use with
+    | .review => True
+    | .effect preparatory => t.PartTwoInForce today ∧ (t.PartTwoInForce made ∨ preparatory)
+
 /-! ## Metadata retention (SAAIA sections 5 to 12) -/
 
 /-- Features of the data in the particular transaction. The link is to observed
@@ -71,6 +85,7 @@ structure Regulation where
   /-- SAAIA 5(5): compliance would introduce a systemic vulnerability, or the provider
   could not fix one. Then it does not have to obey it. -/
   needsSystemicVulnerability : Prop
+  forCommencement : Prop := False
 
 /-- The express conditions on a retention regulation. The final text has no express "necessary and
 proportionate" condition here: the House rejected Senate amendments 4(b)(ii) to (vi). It said that
@@ -112,6 +127,7 @@ structure MinisterialOrder where
   /-- SAAIA 7(5): compliance would introduce a systemic vulnerability, or the provider
   could not fix one. Then it does not have to obey it. -/
   needsSystemicVulnerability : Prop
+  forCommencement : Prop := False
 
 /-- The express conditions on an order that requires retention. Two years is at most 731 days (with
 a leap day), and the model counts the first and the last day. -/
@@ -137,33 +153,35 @@ structure ProviderStatus where
   /-- SAAIA 12: an inconsistent order prevails over the regulation. -/
   inconsistentTerms : Prop
 
-def MinisterialOrder.Operative (o : MinisterialOrder) (day : Day) : Prop :=
-  o.MeetsAct ∧ o.ActiveOn day ∧ ¬ o.needsSystemicVulnerability
+def MinisterialOrder.Operative (o : MinisterialOrder) (t : Timeline) (day : Day) : Prop :=
+  t.PartTwoTiming o.made day (.effect o.forCommencement) ∧
+    o.MeetsAct ∧ o.ActiveOn day ∧ ¬ o.needsSystemicVulnerability
 
 /-- SAAIA 12. Compare the particular terms in dispute. -/
-def ProviderStatus.Displaced (p : ProviderStatus) (day : Day) : Prop :=
-  p.inconsistentTerms ∧ ∃ o, p.order = some o ∧ o.Operative day
+def ProviderStatus.Displaced (p : ProviderStatus) (t : Timeline) (day : Day) : Prop :=
+  p.inconsistentTerms ∧ ∃ o, p.order = some o ∧ o.Operative t day
 
-theorem no_order_no_displacement (p : ProviderStatus) (day : Day) (h : p.order = none) :
-    ¬ p.Displaced day := by
+theorem no_order_no_displacement (p : ProviderStatus) (t : Timeline) (day : Day)
+    (h : p.order = none) :
+    ¬ p.Displaced t day := by
   rintro ⟨_, o, present, _⟩
   simp [h] at present
 
 /-- A regulation requires this provider to keep metadata today. -/
-def ProviderStatus.RetainByRegulation (p : ProviderStatus) (today : Day) : Prop :=
-  p.isCoreProvider ∧ ¬ p.exemptForNow ∧ ¬ p.Displaced today ∧
-    ∃ r, p.regulation = some r ∧ r.MeetsAct ∧ r.inForceFrom ≤ today ∧
-      ¬ r.needsSystemicVulnerability
+def ProviderStatus.RetainByRegulation (p : ProviderStatus) (t : Timeline) (today : Day) : Prop :=
+  p.isCoreProvider ∧ ¬ p.exemptForNow ∧ ¬ p.Displaced t today ∧
+    ∃ r, p.regulation = some r ∧
+      t.PartTwoTiming r.made today (.effect r.forCommencement) ∧
+      r.MeetsAct ∧ r.inForceFrom ≤ today ∧ ¬ r.needsSystemicVulnerability
 
 /-- A ministerial order requires this provider to keep metadata today. -/
-def ProviderStatus.RetainByOrder (p : ProviderStatus) (today : Day) : Prop :=
-  ∃ o, p.order = some o ∧ o.Operative today ∧ ∃ r, o.duty = .retain r
+def ProviderStatus.RetainByOrder (p : ProviderStatus) (t : Timeline) (today : Day) : Prop :=
+  ∃ o, p.order = some o ∧ o.Operative t today ∧ ∃ r, o.duty = .retain r
 
 /-- A provider must keep metadata only if Part 2 is in force and a regulation or an order requires
 it. -/
 def MustRetain (t : Timeline) (today : Day) (p : ProviderStatus) : Prop :=
-  t.PartTwoInForce today ∧
-    (p.RetainByRegulation today ∨ p.RetainByOrder today)
+  p.RetainByRegulation t today ∨ p.RetainByOrder t today
 
 /-! ## The powers that a court could be asked to review -/
 
@@ -241,10 +259,9 @@ def Instrument.grantsAccess : Instrument → Bool
 /-- Match the operative duty to the challenged category and instrument. -/
 def ProviderStatus.Compelled (p : ProviderStatus) (t : Timeline) (day : Day)
     (r : RetentionRule) (kind : Instrument) : Prop :=
-  t.PartTwoInForce day ∧
-    match kind with
-    | .regulation => p.RetainByRegulation day ∧ ∃ x, p.regulation = some x ∧ x.rule = r
-    | .order => p.RetainByOrder day ∧ ∃ x, p.order = some x ∧ x.duty = .retain r
+  match kind with
+  | .regulation => p.RetainByRegulation t day ∧ ∃ x, p.regulation = some x ∧ x.rule = r
+  | .order => p.RetainByOrder t day ∧ ∃ x, p.order = some x ∧ x.duty = .retain r
 
 /-- The specific provisions examined for later notice to the data subject.
 Neither Code 487.11(b) nor SAAIA 14 mandates it. Other laws are outside this lookup. -/
@@ -269,16 +286,24 @@ structure DisclosureDecision where
   permission : Permission
   /-- Section 15(2.1), separate from the section 7 balance. -/
   ministerBalanced : Prop
+  forCommencement : Prop := False
 
 structure Disclosure where
   permittedByOrder : Prop
   otherwisePermitted : Prop
   decision : Option DisclosureDecision
 
-/-- Section 14(c) covers past orders too. -/
-def Disclosure.Barred (a : Disclosure) : Prop :=
-  ¬ (a.permittedByOrder ∨ a.otherwisePermitted ∨
-    ∃ d, a.decision = some d ∧ d.permission.Covers)
+/-- The section 7 order must already exist when the section 15 decision is made.
+Section 14(c) also covers past orders. -/
+def DisclosureDecision.Follows (d : DisclosureDecision) (o : MinisterialOrder) (t : Timeline) :
+    Prop :=
+  t.PartTwoTiming o.made d.made .review
+
+def Disclosure.Barred (a : Disclosure) (o : MinisterialOrder) (t : Timeline) (day : Day) : Prop :=
+  t.PartTwoTiming o.made day (.effect o.forCommencement) ∧
+    ¬ (a.permittedByOrder ∨ a.otherwisePermitted ∨
+      ∃ d, a.decision = some d ∧ d.Follows o t ∧
+        t.PartTwoTiming d.made day (.effect d.forCommencement) ∧ d.permission.Covers)
 
 /-- Alternative proceedings for a breach of section 14. -/
 inductive Proceeding

@@ -16,19 +16,56 @@ def assentOnly : Timeline := ⟨some 0, none⟩
 /-- A provider that no regulation or order covers. -/
 def uncovered : ProviderStatus := ⟨True, none, none, False, False⟩
 
+theorem retention_requires_part_two (t : Timeline) (today : Day) (p : ProviderStatus)
+    (h : MustRetain t today p) : t.PartTwoInForce today := by
+  rcases h with ⟨_, _, _, _, _, timing, _⟩ | ⟨_, _, ⟨timing, _⟩, _⟩
+  · exact timing.2.2.1
+  · exact timing.2.2.1
+
 /-- Without a cabinet order for Part 2, no provider has to store metadata, on any day. -/
 theorem no_retention_without_cabinet_order (t : Timeline) (h : t.partTwoStart = none)
     (today : Day) (p : ProviderStatus) : ¬ MustRetain t today p := by
-  rintro ⟨⟨_, d, _, hd, _⟩, _⟩
+  intro duty
+  obtain ⟨_, d, _, hd, _⟩ := retention_requires_part_two t today p duty
   simp [h] at hd
 
 /-- Even with Part 2 in force, no provider has to store metadata before there is a regulation or a
 ministerial order. -/
 theorem no_retention_without_instrument (t : Timeline) (today : Day) (p : ProviderStatus)
     (hr : p.regulation = none) (ho : p.order = none) : ¬ MustRetain t today p := by
-  rintro ⟨_, ⟨_, _, _, r, h, _⟩ | ⟨o, h, _⟩⟩
+  rintro (⟨_, _, _, r, h, _⟩ | ⟨o, h, _⟩)
   · simp [hr] at h
   · simp [ho] at h
+
+/-- An instrument made before assent cannot bind or be reviewed under this Act.
+Other instruments must be tested separately. -/
+theorem pre_assent_regulation (k : Case) (r : Regulation) (present : k.provider.regulation = some r)
+    (early : ¬ k.timeline.Enacted r.made) :
+    ¬ k.provider.RetainByRegulation k.timeline k.today ∧ ¬ k.Reviewable (.regulation r) := by
+  refine ⟨?_, fun h => early h.2.1.1⟩
+  rintro ⟨_, _, _, x, hx, timing, _⟩
+  cases present.symm.trans hx
+  exact early timing.1
+
+theorem pre_assent_order (k : Case) (o : MinisterialOrder) (present : k.provider.order = some o)
+    (early : ¬ k.timeline.Enacted o.made) :
+    ¬ k.provider.RetainByOrder k.timeline k.today ∧ ¬ k.Reviewable (.order o) ∧
+      ∀ d, ¬ k.Reviewable (.disclosure o d) := by
+  refine ⟨?_, fun h => early h.2.1.1, fun _ h => early h.2.2.1.1⟩
+  rintro ⟨x, hx, operative, _⟩
+  cases present.symm.trans hx
+  exact early operative.1.1
+
+/-- If neither instrument was made on or after assent, there is no storage duty. -/
+theorem no_retention_from_pre_assent_instruments (k : Case)
+    (reg : ∀ r, k.provider.regulation = some r → ¬ k.timeline.Enacted r.made)
+    (ord : ∀ o, k.provider.order = some o → ¬ k.timeline.Enacted o.made) :
+    ¬ MustRetain k.timeline k.today k.provider := by
+  rintro (h | h)
+  · obtain ⟨r, present, _⟩ := h.2.2.2
+    exact (pre_assent_regulation k r present (reg r present)).1 h
+  · obtain ⟨o, present, _⟩ := id h
+    exact (pre_assent_order k o present (ord o present)).1 h
 
 /-- So "in 180 days, providers must start storing metadata" does not follow from the bill. -/
 theorem post_claim_does_not_follow :
@@ -39,21 +76,25 @@ theorem post_claim_does_not_follow :
 def ipRule : RetentionRule := ⟨⟨true, false, false⟩, 6, True, false, false, false⟩
 
 def covered : ProviderStatus :=
-  ⟨True, some ⟨ipRule, 140, 150, True, True, False⟩, none, False, False⟩
+  ⟨True, some ⟨ipRule, 50, 150, True, True, False, True⟩, none, False, False⟩
+
+/-- The regulation was made on day 50 to prepare for commencement on day 100. -/
+theorem advance_regulation_binds :
+    covered.RetainByRegulation ⟨some 0, some 100⟩ 180 :=
+  ⟨trivial, id, fun h => h.1, _, rfl,
+    ⟨⟨0, rfl, by decide⟩, by decide, ⟨0, 100, rfl, rfl, by decide, by decide⟩, .inr trivial⟩,
+    ⟨⟨by decide, trivial, rfl, rfl, rfl⟩, trivial, trivial, by decide⟩, by decide, id⟩
 
 /-- But storage by day 180 is possible, if cabinet starts Part 2 and makes a regulation in time. -/
 theorem retention_by_day_180_is_possible :
     ∃ (t : Timeline) (p : ProviderStatus), MustRetain t 180 p :=
-  ⟨⟨some 0, some 100⟩,
-    covered,
-    ⟨0, 100, rfl, rfl, by decide, by decide⟩,
-    .inl ⟨trivial, id, fun h => h.1, _, rfl,
-      ⟨⟨by decide, trivial, rfl, rfl, rfl⟩, trivial, trivial, by decide⟩, by decide, id⟩⟩
+  ⟨_, covered, .inl advance_regulation_binds⟩
 
 /-- After its last day, an order no longer requires storage. Its secrecy can continue (SAAIA 14). -/
-theorem expired_order_requires_nothing (p : ProviderStatus) (o : MinisterialOrder) (today : Day)
-    (h : p.order = some o) (expired : o.validUntil < today) : ¬ p.RetainByOrder today := by
-  rintro ⟨o', h', ⟨_, ⟨_, hu, _⟩, _⟩, _⟩
+theorem expired_order_requires_nothing (p : ProviderStatus) (o : MinisterialOrder)
+    (t : Timeline) (today : Day)
+    (h : p.order = some o) (expired : o.validUntil < today) : ¬ p.RetainByOrder t today := by
+  rintro ⟨o', h', ⟨_, _, ⟨_, hu, _⟩, _⟩, _⟩
   rw [h] at h'
   cases h'
   exact absurd hu (Nat.not_le_of_lt expired)
@@ -210,9 +251,30 @@ def commonFacts (k : Case) : Facts where
   noOtherAccountability _ := False
 
 theorem example_compelled : (commonFacts exampleFile).compelledPreservation ipRule :=
-  ⟨⟨0, 100, rfl, rfl, by decide, by decide⟩,
-    ⟨trivial, id, fun h => h.1, _, rfl, ⟨⟨by decide, trivial, rfl, rfl, rfl⟩,
-      trivial, trivial, by decide⟩, by decide, id⟩, _, rfl, rfl⟩
+  ⟨advance_regulation_binds, _, rfl, rfl⟩
+
+/-- The same advance regulation can face review. With communication on day
+50 and no extension, the ordinary deadline would have passed by day 180. -/
+theorem advance_regulation_review (applies : Prop) :
+    let k := { exampleFile with communicated := some 50, regulationDeadlineApplies := applies }
+    k.CanBeHeard .saaiaReview ↔ ¬ applies := by
+  intro k
+  constructor
+  · rintro ⟨t, target, _, _, _, _, time, _⟩ appliesNow
+    change some (.regulation _ : Target) = some t at target
+    cases target
+    exact absurd (((time 50 rfl).2.2 appliesNow).resolve_left id) (by decide : ¬ 180 ≤ 50 + 30)
+  · intro exempt
+    refine ⟨.regulation ⟨ipRule, 50, 150, True, True, False, True⟩, rfl,
+      ⟨⟨0, rfl, by decide⟩, (by decide : 50 ≤ 180), trivial⟩, trivial,
+      .inl trivial, trivial, ?_, ?_, ?_⟩
+    · intro start h
+      change some 50 = some start at h
+      cases h
+      exact ⟨by decide, (by decide : 50 ≤ 180), fun h => False.elim (exempt h)⟩
+    · exact fun _ h => False.elim h
+    · intro _ h
+      cases h
 
 /-- Only the intrusion proof for retention differs. -/
 def sampleRecord (taking : Bool) : Record where
@@ -303,7 +365,7 @@ theorem regulation_alone_falls :
       r.rule = { ipRule with months := 7 } ∧ v.RegulationFalls ∧
       v.file.context = .retention ipRule ∧
       ipRule.WithinAct ∧ ¬ v.merits.Inconsistent := by
-  let r : Regulation := ⟨{ ipRule with months := 7 }, 150, 160, True, True, False⟩
+  let r : Regulation := ⟨{ ipRule with months := 7 }, 150, 160, True, True, False, False⟩
   let k : Case := { exampleFile with
     provider := { covered with regulation := some r }
     writtenNoticeWithCopy := some 151
@@ -312,12 +374,12 @@ theorem regulation_alone_falls :
   let v : Review := ⟨sampleMerits k false, True, False, True⟩
   refine ⟨v, r, rfl, rfl, excessive_period v r ?_ (by decide), rfl,
     exampleFile.scope, storage_survives k ipRule rfl⟩
-  refine ⟨rfl, ⟨0, 100, rfl, rfl, by decide, by decide⟩, by decide, trivial,
+  refine ⟨rfl, ⟨⟨0, rfl, by decide⟩, by decide, trivial⟩, trivial,
     .inl trivial, trivial, ?_, fun _ _ => ⟨151, rfl, by decide, by decide⟩, ?_⟩
   · intro start h
     change some 150 = some start at h
     cases h
-    exact ⟨by decide, by decide, .inr (by decide)⟩
+    exact ⟨by decide, by decide, fun _ => .inr (by decide)⟩
   · intro day h
     change some 151 = some day at h
     cases h
@@ -352,11 +414,11 @@ theorem review_before_application :
     ∃ (v : Review) (r : Regulation), v.file.target = some (.regulation r) ∧
       r.made ≤ v.file.today ∧ v.file.today < r.inForceFrom ∧
       v.coherentAndJustified ∧ v.RegulationFalls := by
-  let r : Regulation := ⟨{ ipRule with months := 7 }, 170, 9999, True, True, False⟩
+  let r : Regulation := ⟨{ ipRule with months := 7 }, 170, 9999, True, True, False, False⟩
   let k : Case := { exampleFile with provider := { covered with regulation := some r } }
   let v : Review := ⟨sampleMerits k false, True, False, True⟩
   refine ⟨v, r, rfl, by decide, by decide, trivial, excessive_period v r ?_ (by decide)⟩
-  refine ⟨rfl, ⟨0, 100, rfl, rfl, by decide, by decide⟩, by decide, trivial,
+  refine ⟨rfl, ⟨⟨0, rfl, by decide⟩, by decide, trivial⟩, trivial,
     .inl trivial, trivial, ?_, ?_, ?_⟩
   · intro _ h
     cases h

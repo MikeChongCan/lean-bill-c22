@@ -81,14 +81,18 @@ structure Case where
   provincialCabinetRefers : Prop := False
   writtenNoticeWithCopy : Option Day := none
   regulationNoticeApplies : Prop := False
+  regulationDeadlineApplies : Prop := False
   communicated : Option Day := none
-  extendedOrExempt : Prop := False
+  extensionGranted : Prop := False
   evidence : Guarantee → Evidence := fun _ => {}
   /-- The proceeding for the particular Part 2 provision being challenged. -/
   proceeding : Option Proceeding := none
   demand : Option DemandApplication := none
 
 def Case.measure (k : Case) := k.context.measure
+
+def Case.Barred (k : Case) : Prop :=
+  ∃ o, k.provider.order = some o ∧ k.disclosure.Barred o k.timeline k.today
 
 /-- For retention, review the provider's regulation or order. For capabilities,
 review its order. For secrecy, review its section 15 decision. -/
@@ -121,6 +125,11 @@ def Target.NeedsNotice (t : Target) (k : Case) : Prop :=
   | .regulation _ => k.regulationNoticeApplies
   | _ => True
 
+def Target.HasDeadline (t : Target) (k : Case) : Prop :=
+  match t with
+  | .regulation _ => k.regulationDeadlineApplies
+  | _ => True
+
 /-- SAAIA 17(1) and Interpretation Act 27(1). Exclude both end days.
 Require an existing target. Assume ordinary days without holiday adjustments. -/
 def Case.noticeGiven (k : Case) (made : Day) : Prop :=
@@ -128,18 +137,20 @@ def Case.noticeGiven (k : Case) (made : Day) : Prop :=
 
 /-- Federal Courts Act 18.1(2) and Interpretation Act 27(2),(5).
 Exclude the communication day when counting the 30 days. -/
-def Case.inTime (k : Case) (made : Day) : Prop :=
+def Case.inTime (k : Case) (t : Target) : Prop :=
   ∀ start, k.communicated = some start →
-    made ≤ start ∧ start ≤ k.today ∧ (k.extendedOrExempt ∨ k.today ≤ start + 30)
+    t.made ≤ start ∧ start ≤ k.today ∧
+      (t.HasDeadline k → k.extensionGranted ∨ k.today ≤ start + 30)
 
 /-- A made instrument can be challenged before it applies if the court finds
-the dispute ripe. Assume Part 2 was in force when it was made. -/
+the dispute ripe. A section 15 decision needs an existing order. Section 14(c)
+also covers past orders, so the order need not still be operative. -/
 def Case.Reviewable (k : Case) (t : Target) : Prop :=
-  k.target = some t ∧ k.timeline.PartTwoInForce t.made ∧ t.made ≤ k.today ∧
+  k.target = some t ∧ k.timeline.PartTwoTiming t.made k.today .review ∧
   (match t with
-    | .disclosure o d => k.timeline.PartTwoInForce o.made ∧ o.made ≤ d.made
+    | .disclosure o d => d.Follows o k.timeline
     | _ => True) ∧
-  k.claimant.HasStanding ∧ k.ripe ∧ k.inTime t.made ∧
+  k.claimant.HasStanding ∧ k.ripe ∧ k.inTime t ∧
   (k.claimant.isProvider → t.NeedsNotice k → k.noticeGiven t.made) ∧
   (∀ day, k.writtenNoticeWithCopy = some day → t.made ≤ day ∧ day ≤ k.today)
 
