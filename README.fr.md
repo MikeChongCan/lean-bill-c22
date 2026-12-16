@@ -25,6 +25,11 @@ Un bref aperçu, avec sources, du projet de loi C-22 du Canada, la *Loi de 2026 
 **Partie 1 : accès de la police et du Service canadien du renseignement de sécurité (SCRS) aux données**
 
 - La police peut exiger d’un fournisseur de télécommunications qu’il confirme s’il offre un service à une personne, à un compte ou à un identifiant. Il faut pour cela des motifs raisonnables de soupçonner une infraction, mais aucun juge n’intervient.
+- Le SCRS peut aussi demander une réponse par oui ou non. L’article 20.22 n’a pas de critère de soupçon distinct.
+  Il s’exerce dans le cadre du mandat du SCRS prévu à l’[article 12](https://laws-lois.justice.gc.ca/eng/acts/C-23/section-12.html)
+  et à l’[article 16](https://laws-lois.justice.gc.ca/eng/acts/C-23/section-16.html).
+  L’article 12 limite la collecte aux informations strictement nécessaires pour enquêter sur des menaces soupçonnées
+  pour des motifs raisonnables. L’article 16 porte sur l’assistance pour recueillir du renseignement étranger.
 - Un juge ou un juge de paix peut ordonner à toute personne qui fournit des services au public de communiquer des renseignements sur les abonnés, comme le nom, l’adresse, le courriel, les numéros de compte et les identifiants d’appareil. Le critère est aussi celui des motifs raisonnables de soupçonner.
 
 **Partie 2 : obligations des fournisseurs de services électroniques** (la *Loi sur le soutien en matière d’accès autorisé à de l’information*, *Supporting Authorized Access to Information Act*)
@@ -32,7 +37,10 @@ Un bref aperçu, avec sources, du projet de loi C-22 du Canada, la *Loi de 2026 
 - Le gouverneur en conseil (le Cabinet) peut prendre des règlements qui obligent les « fournisseurs principaux » à mettre en place des capacités d’accès et à conserver des catégories de métadonnées pendant au plus six mois.
 - Le ministre de la Sécurité publique peut imposer les mêmes obligations à tout fournisseur de services électroniques par arrêté. Un arrêté dure deux ans au plus et exige l’approbation du commissaire au renseignement.
 - Un fournisseur ne doit pas divulguer un arrêté, son contenu ni l’invitation du ministre à formuler des commentaires à son sujet, sauf si la Loi, l’arrêté, le ministre ou la *Loi sur la preuve au Canada* (*Canada Evidence Act*) le permet. Cette interdiction n’a pas de date de fin.
-- La sanction administrative pécuniaire maximale habituelle est de 50 000 $ pour un particulier et de 250 000 $ pour toute autre personne. Certaines infractions, comme la divulgation d’un arrêté, peuvent plutôt faire l’objet de poursuites : les amendes peuvent atteindre 100 000 $ et 500 000 $, pour chaque jour.
+- La sanction administrative pécuniaire maximale habituelle est de 50 000 $ pour un particulier et de 250 000 $ pour toute
+  autre personne. Chaque jour compte comme une violation distincte selon le paragraphe 29(3). Le manquement à un accord de
+  conformité peut doubler la sanction. Certaines infractions, comme la divulgation d’un arrêté, peuvent plutôt
+  mener à des poursuites. Les amendes peuvent atteindre 100 000 $ et 500 000 $ respectivement, pour chaque jour.
 
 **Limites de la partie 2**
 
@@ -58,6 +66,8 @@ Un bref aperçu, avec sources, du projet de loi C-22 du Canada, la *Loi de 2026 
 | --- | --- |
 | Retirer le pouvoir d’exiger l’*installation* d’appareils | Retenue |
 | Comité consultatif, que le ministre doit consulter au sujet d’un arrêté si le fournisseur le demande | Retenue |
+| Le ministre peut consulter le comité avant de recommander des règlements (4(b)(vii)) | Retenue |
+| Le secret vise aussi l’information sur les consultations du comité (4(e)(i)) | Retenue |
 | La « vulnérabilité systémique » vise aussi l’*altération* des données et ne renvoie plus aux normes techniques internationales | Retenue |
 | Les formulaires d’ordonnance de communication de renseignements sur les abonnés doivent préciser les renseignements recherchés, comme le projet de loi l’exigeait déjà | Retenue |
 | Le ministre doit soupeser l’intérêt public à divulguer un arrêté | Retenue |
@@ -75,9 +85,9 @@ Un bref aperçu, avec sources, du projet de loi C-22 du Canada, la *Loi de 2026 
 
 | Mesure | Principal argument contre | Principal argument pour | Notre évaluation du risque |
 | --- | --- | --- | --- |
-| Conservation des métadonnées | Article 8 de la *Charte canadienne des droits et libertés* (fouilles, perquisitions ou saisies abusives) : elle peut viser des données de personnes qui ne sont soupçonnées de rien, sans juge. Dans *Bykovets* (2024), la Cour suprême a protégé même une adresse IP. | Une entreprise conserve les données, et non l’État. La police a quand même besoin d’un pouvoir légal distinct pour les obtenir. | Le plus élevé, si les règles sont larges |
+| Conservation des métadonnées | Article 8 de la *Charte canadienne des droits et libertés* (fouilles, perquisitions ou saisies abusives) : elle peut viser des données de personnes qui ne sont soupçonnées de rien, sans juge. Dans *Bykovets* (2024), la Cour a jugé qu’une demande de la police visant une adresse IP était une fouille. Étendre ce raisonnement à la conservation est contesté. | Une entreprise conserve les données, et non l’État. La police a quand même besoin d’un pouvoir légal distinct pour les obtenir. | Le plus élevé, si les règles sont larges |
 | Le secret des arrêtés | Alinéa 2b) (liberté d’expression) : l’interdiction n’a pas de date de fin et vise même l’invitation à formuler des commentaires. L’[énoncé concernant la Charte](https://www.justice.gc.ca/eng/csj-sjc/pl/charter-charte/c22_2.html) du gouvernement dit que ce droit est mis en jeu. | Article 1 (limites raisonnables) : elle protège les méthodes policières, et le ministre doit soupeser l’intérêt public à la divulgation. | Moyen |
-| Demandes de confirmation de la police et du SCRS | Article 8 : aucun juge ne les approuve d’avance. La version du SCRS n’a pas de critère de soupçon exprès. | Elles donnent un seul renseignement de base, et le fournisseur peut demander à un juge de les annuler. | Moyen |
+| Demandes de confirmation de la police et du SCRS | Article 8 : aucun juge ne les approuve d’avance. L’article 20.22 de la *Loi sur le SCRS* n’ajoute aucun critère de soupçon propre aux limites des articles 12 et 16. | Elles donnent un seul renseignement de base, et le fournisseur peut demander à un juge de les annuler. | Moyen |
 | Saisie d’urgence de renseignements sur les abonnés | Article 8 : il n’y a pas d’ordonnance d’un juge, et l’article n’exige pas d’avis après coup. | Les tribunaux acceptent depuis longtemps les perquisitions d’urgence, et les conditions d’une ordonnance doivent exister. | Moyen |
 | Ordonnance de communication de renseignements sur les abonnés | Article 8 : le soupçon est un critère plus bas que les « motifs raisonnables de croire » habituels. | Un juge l’approuve, et les tribunaux ont accepté le critère du soupçon pour certaines fouilles. | Plus faible |
 | Partie 2 dans son ensemble | Partage des compétences : elle réglemente des entreprises locales, ce qui relève habituellement des provinces. | Le droit criminel et les télécommunications sont de compétence fédérale. | Plus faible |
@@ -89,40 +99,141 @@ Ce classement est une opinion, et non un résultat de Lean. L’énoncé concern
 - **Maintenant :** personne ne peut demander à un tribunal d’invalider le projet de loi, car il n’est pas encore une loi. Le Cabinet fédéral peut soumettre la question à la Cour suprême par renvoi pour avis, et le cabinet d’une province peut la soumettre à sa propre cour d’appel.
 - **Après la sanction royale :** une personne ou une entreprise dont les propres droits sont touchés peut poursuivre le procureur général du Canada, habituellement devant une cour supérieure provinciale. Un groupe d’intérêt public peut aussi poursuivre si le tribunal lui reconnaît la qualité pour agir dans l’intérêt public. Une entreprise ne peut pas simplement invoquer les droits à la vie privée de ses clients.
 - **Le principal obstacle est le moment.** La conservation n’a encore ni règlement ni arrêté, de sorte que le gouvernement peut soutenir qu’une action est prématurée. Le dossier se renforce lorsqu’un règlement ou un arrêté existe.
-- **Après un règlement ou un arrêté :** la Cour fédérale peut en faire le contrôle judiciaire. Elle peut annuler un règlement ou un arrêté défectueux tandis que la loi demeure. Le délai normal pour demander le contrôle d’une décision est de 30 jours, et le fournisseur doit aussi donner au ministre un avis écrit, avec copie de la demande, au moins 15 jours avant de la déposer (article 17 de la nouvelle Loi).
-- **Dans une affaire criminelle :** une personne accusée peut contester le pouvoir qui a produit la preuve. Pour faire écarter la preuve, elle doit démontrer une atteinte à ses propres droits.
+- **Après une demande de confirmation :** un fournisseur peut présenter une demande par écrit dans les cinq jours ouvrables
+  suivant sa réception. Pour une demande de la police, il doit en aviser l’agent avant l’échéance de la réponse et
+  saisir un juge du district de réception. Pour le SCRS, il doit saisir la Cour fédérale
+  avant l’échéance de la réponse. Il doit d’abord aviser un employé du SCRS et le juge, au moyen du formulaire 0.2
+  pour le juge.
+- **Après un règlement ou un arrêté :** la Cour fédérale peut en faire le contrôle judiciaire. Elle peut annuler un règlement ou un arrêté défectueux tandis que la loi demeure. Pour un arrêté ou une décision, le délai habituel est de 30 jours après la communication, sous réserve d’une prorogation. L’article 17 exige aussi qu’un fournisseur donne au ministre un avis écrit, avec copie de l’avis de demande, au moins 15 jours francs avant le dépôt.
+  Selon l’[article 27 de la *Loi d’interprétation*](https://laws-lois.justice.gc.ca/PDF/I-21.pdf),
+  ni le jour de l’avis ni le jour du dépôt ne comptent dans ces 15 jours. Si la décision arrive
+  le jour 0 et que le dépôt est dû le jour 30, l’avis est dû au plus tard le jour 14. La question de savoir si ces règles visent
+  un règlement est distincte.
+- **Dans une affaire criminelle :** une personne accusée peut contester un pouvoir de la partie 1 qui a produit une preuve
+  contre elle ou une règle de la partie 2 qu’on l’accuse d’avoir enfreinte. Elle peut aussi contester une règle de la partie 2
+  liée à la façon dont la preuve a été obtenue. Pour faire écarter la preuve, il faut une atteinte à ses propres droits.
 - **La réponse du Parlement :** le projet de loi n’invoque pas la disposition de dérogation (*notwithstanding clause*, article 33). Le Parlement pourrait l’invoquer plus tard pour maintenir la loi en vigueur malgré l’article 2 ou l’article 8, pour des périodes de cinq ans.
 
 Nous n’avons trouvé aucune poursuite au 16 décembre 2026. OpenMedia a dit à [BetaKit](https://betakit.com/civil-liberties-advocates-say-canada-is-making-generational-mistake-as-bill-c-22-moves-to-become-law/) qu’elle « cherchera à appuyer une contestation judiciaire » (traduction).
 
 ## Le modèle Lean
 
-[Lean](https://lean-lang.org) vérifie que chaque conclusion découle de ses hypothèses. Il ne peut pas vérifier que les hypothèses sont vraies, ni prédire ce que fera un juge. Le modèle garde donc séparés : le texte du projet de loi, les critères juridiques, quelques prémisses énoncées et les constatations que seul un tribunal peut faire.
+[Lean](https://lean-lang.org) vérifie si une conclusion découle d’un ensemble d’hypothèses.
+Il ne peut pas vérifier que les hypothèses sont vraies, ni prédire ce que fera un juge.
+Par exemple, le projet de loi laisse au Cabinet le choix de la date de début de la partie 2. Lean vérifie deux
+exemples. Dans le premier, aucun fournisseur n’a à stocker de données le jour 180. Dans le second, un fournisseur doit le faire.
 
-| Fichier | Contenu |
+### Comment lire les résultats
+
+**Qu’est-ce qui est prouvé?** Le début à 180 jours de la partie 1 ne nous dit pas quand le stockage commence.
+Lean vérifie aussi ce qui arrive si un tribunal accepte l’argument de l’une ou l’autre partie sur la vie privée.
+
+**Qu’est-ce qui est supposé?** Imaginez qu’un fournisseur doive conserver des adresses IP pendant six mois. Les données
+restent dans l’entreprise. La règle ne donne à la police aucun pouvoir de les lire. Supposez que le but est
+l’enquête, que les utilisateurs perdent le contrôle et que la règle vise beaucoup trop de personnes innocentes.
+Supposez aussi que le gouvernement ne réussit pas à justifier la limite.
+
+**Que doit décider un tribunal?** L’article 8 protège les personnes contre les fouilles, les perquisitions
+et les saisies abusives. Le stockage de données constitue-t-il une atteinte de l’État à la vie privée? Les décisions
+suivantes expliquent pourquoi la réponse compte.
+
+- [Spencer] a traité comme une fouille une demande de la police qui reliait une personne à une activité anonyme en ligne.
+- [Bykovets] est arrivé à ce résultat pour une demande de la police visant une adresse IP.
+- [Reeves] a jugé que la prise d’un ordinateur enlevait le contrôle de ses données, même avant que la police les lise.
+
+Les deux premières affaires portent sur des demandes de la police. Appliquer leur raisonnement sur la vie privée au stockage
+exige un argument distinct. La partie qui conteste soutient aussi que le stockage forcé enlève le
+contrôle, un peu comme la prise de l’ordinateur. Le gouvernement soutient que le fournisseur garde
+les données et que la police a quand même besoin d’une autorisation distincte. Lean vérifie que l’un ou l’autre argument peut
+s’accorder avec les mêmes faits et les règles que le modèle traite comme établies. Seul un tribunal peut choisir.
+
+*Collins* demande si une fouille était autorisée, si la loi était raisonnable et si
+la fouille a été menée de façon raisonnable. Ici, nous supposons une exécution correcte et nous mettons la loi à l’épreuve.
+*Goodwin* explique comment un tribunal soupèse le but, la fiabilité et les garanties d’une fouille.
+*Tse* a conclu qu’une loi sur l’écoute électronique d’urgence manquait de reddition de comptes, y compris l’avis après coup.
+Appliquer ce raisonnement aux saisies d’urgence ou aux arrêtés secrets est une hypothèse de plus.
+
+L’article 1 permet au gouvernement de défendre une limite à un droit. *Oakes* exige un objectif important
+et un moyen proportionné de l’atteindre. Un tribunal soupèse la preuve. Quand aucune partie ne
+prouve un point, la partie qui devait le prouver perd ce point.
+
+| Théorème | Ce que Lean vérifie |
 | --- | --- |
-| [`C22/Bill.lean`](C22/Bill.lean) | Dates d’entrée en vigueur, règles de conservation, arrêtés, exemptions et garanties, par article du projet de loi |
-| [`C22/Constitution.lean`](C22/Constitution.lean) | Articles 1, 2b) et 8 de la *Charte*, compétences fédérales, paragraphe 52(1), qui doit prouver quoi |
-| [`C22/Challenge.lean`](C22/Challenge.lean) | Qui peut poursuivre, par quelle voie et quand |
-| [`C22/Analysis.lean`](C22/Analysis.lean) | Les théorèmes |
-| [`C22/Audit.lean`](C22/Audit.lean) | Fait échouer la compilation si un théorème ci-dessous utilise `sorry` ou un axiome personnalisé |
+| `post_claim_does_not_follow` | Faire commencer la partie 1 le jour 180 n’oblige pas le stockage à commencer alors. |
+| `retention_by_day_180_is_possible` | Le Cabinet peut exiger le stockage dès le jour 180. |
+| `expired_order_requires_nothing` | Un arrêté expiré cesse d’exiger le stockage. |
+| `government_must_justify_iff` | Pour cinq pouvoirs sur sept, le gouvernement doit justifier toute fouille. |
+| `subscriber_burden` | La partie qui conteste doit démontrer qu’une loi de fouille approuvée par un juge est abusive. |
+| `subscriber_defect` | Même un juge ne peut pas sauver une méthode de fouille qui vise beaucoup trop d’innocents. |
+| `confirmation_open` | Une réponse par oui ou non sur un service n’a pas à compter comme une fouille. |
+| `capability_can_infringe` | Exiger des outils d’accès pourrait violer l’article 8. |
+| `premises_do_not_decide` | Les mêmes faits sur le stockage permettent à la partie qui conteste de gagner ou de perdre. |
+| `retention_win_requires_duty` | Une demande contre le stockage réel exige une obligation en vigueur. |
 
-| Théorème | Signification |
+Cinq mesures n’ont pas d’approbation individuelle. Ce sont les demandes de la police et du SCRS,
+la saisie d’urgence, le stockage et les outils d’accès. La partie qui conteste doit d’abord établir qu’il y a une fouille.
+
+### Autres droits et réparations
+
+L’alinéa 2b) protège l’expression. Un fournisseur peut quand même faire face à des limites si la permission de parler
+est assortie de conditions. L’article 7 protège la vie, la liberté et la sécurité de la personne. Le modèle
+demande si une loi porte atteinte à l’un d’eux sans raison liée, si elle va trop loin quant aux personnes visées ou si
+elle cause un préjudice totalement disproportionné à son objectif. L’article 11 donne aux personnes accusées d’une
+infraction des protections comme un procès équitable. Un tribunal décide si un processus administratif
+est de nature criminelle en substance ou comporte une conséquence véritablement punitive.
+
+Le paragraphe 24(1) permet à un tribunal d’accorder à une personne une réparation convenable et juste en cas d’atteinte à ses droits.
+Le paragraphe 24(2) exige d’écarter la preuve liée à une atteinte si son utilisation
+était susceptible de déconsidérer l’administration de la justice. *Grant* demande quelle était la gravité de la conduite, quel effet elle a eu sur
+la personne accusée et à quel point il importe pour la société que l’affaire soit jugée au fond.
+
+L’article 33 permet au Parlement de déroger temporairement à l’article 2 ou aux articles 7 à 15. Il ne peut pas
+donner au Parlement un pouvoir qui appartient à une province. Une règle sur une matière provinciale
+peut quand même tenir si elle est assez étroitement liée à une loi fédérale valide.
+
+| Théorème | Ce que Lean vérifie |
 | --- | --- |
-| `post_claim_does_not_follow` | « Dans 180 jours, les fournisseurs devront commencer à stocker » ne découle pas du projet de loi. |
-| `retention_by_day_180_is_possible` | Cela pourrait quand même arriver d’ici là, si le Cabinet agit à temps. |
-| `expired_order_requires_nothing` | Après son dernier jour, un arrêté n’exige plus de stockage. Son secret peut continuer. |
-| `government_must_justify_iff` | Quatre des sept mesures modélisées n’ont pas de juge au préalable. Si un tribunal conclut que l’une d’elles est une fouille, le gouvernement doit démontrer qu’elle est raisonnable. |
-| `retention_turns_on_section_eight` | Si la conservation relève de la compétence fédérale et ne limite pas l’expression, le résultat dépend exactement des articles 8 et 1. |
-| `secrecy_turns_on_section_one` | Selon les prémisses du modèle, si le secret relève de la compétence fédérale, le résultat dépend exactement de l’article 1. |
-| `premises_do_not_decide` | Les prémisses du modèle sont compatibles avec les deux issues : toutes les mesures survivent, ou seule la conservation tombe. C’est un fait sur le modèle, et non la preuve que la loi est peu claire. |
-| `no_declaration_before_assent` | Aucune demande d’invalidation du projet de loi avant la sanction royale. |
-| `part_one_not_in_federal_court_review` | Le contrôle judiciaire de la Cour fédérale prévu par la partie 2 ne vise pas les pouvoirs de la police et du SCRS de la partie 1. |
-| `one_path_to_win` | Un ensemble de constatations suffisant pour faire échouer la conservation. Il y en a d’autres. |
+| `conditional_permission_can_limit` | La permission de parler peut laisser une publication interdite. |
+| `different_proceedings` | L’article 11 vise la poursuite criminelle, mais peut laisser de côté une sanction civile. |
+| `part_two_exclusion_possible` | La preuve liée par le contexte à une atteinte relative au stockage peut être écartée. |
+| `ancillary_validity` | Une loi fédérale peut viser une matière provinciale étroitement liée. |
+| `federalism_survives` | Une dérogation ne peut pas corriger l’absence de compétence fédérale. |
+| `notice_window` | Avec les deux délais habituels, le fournisseur doit donner l’avis au plus tard le jour 14. |
+| `disclosure_only` | Une mauvaise décision de divulgation peut tomber sans annuler l’arrêté. |
+| `regulation_alone_falls` | Une règle de sept mois échoue tandis que la loi qui permet six mois tient. |
+| `tailored_first` | Un tribunal garde le reste d’une loi quand une réparation plus étroite suffit. |
 
-Pour le vérifier, installez [elan](https://github.com/leanprover/elan) et exécutez `lake build`.
+### Portée et sources
 
-Le modèle porte sur la contestation de la loi elle-même, et non d’une fouille, d’un règlement ou d’un arrêté en particulier. Il laisse de côté les articles 7 et 11 de la *Charte*, les demandes étrangères, les inspections, la divulgation volontaire et le choix de la réparation. Deux réviseurs d’IA (GPT et Gemini) ont mis à l’épreuve la première version avec des contre-exemples Lean, et le modèle a été réécrit pour corriger ce qu’ils ont trouvé. Aucun avocat ne l’a révisé.
+Le modèle met à l’épreuve la loi qui permet le stockage d’une catégorie permise. Il met à l’épreuve le règlement
+réel séparément, sur les mêmes faits. Le modèle permet le contrôle d’un règlement ou d’un arrêté une fois
+pris, même avant qu’il s’applique, si le différend est mûr. Une décision de divulgation ultérieure a
+son propre contrôle. Nous supposons un contrôle ordinaire selon la norme du raisonnable et une erreur assez
+grave pour justifier une réparation. Nous comptons les jours civils sans ajustement pour les jours fériés et nous utilisons un
+plafond de 731 jours pour deux ans. Nous laissons de côté les inspections, les demandes étrangères, l’accès du public aux instances
+judiciaires et un examen complet de la présomption d’innocence prévue à l’alinéa 11d).
+
+[Bill.lean](C22/Bill.lean) consigne le texte. [Analysis.lean](C22/Analysis.lean) donne
+les exemples. [Authorities.lean](C22/Authorities.lean) énumère les décisions et les vérifications des sources.
+Nous avons vérifié les passages pertinents dans les jugements, sauf le critère de *Wigglesworth*.
+Cette affaire explique quand une sanction compte comme une peine pour l’article 11. Nous avons vérifié ce
+critère au moyen de [Charterpedia][s11].
+D’autres résumés utiles comprennent le [résumé de l’affaire sur l’écoute électronique] et le [résumé de la Cour] sur
+la façon dont une province peut demander l’avis de sa cour d’appel.
+
+Pour exécuter les preuves et la [vérification](C22/Audit.lean), installez
+[elan](https://github.com/leanprover/elan) et exécutez `lake build`. La vérification examine toutes les
+déclarations du [paquet](C22/). Seuls `propext`, `Quot.sound` et `Classical.choice` de Lean sont permis comme hypothèses de base.
+
+Deux réviseurs d’IA ont trouvé des erreurs dans des versions antérieures. Ces erreurs ont été corrigées.
+Aucun avocat ne l’a révisé.
+
+[s11]: https://www.justice.gc.ca/eng/csj-sjc/rfc-dlc/ccrf-ccdl/check/art11.html
+[Spencer]: https://decisions.scc-csc.ca/scc-csc/scc-csc/en/14233/1/document.do
+[Bykovets]: https://decisions.scc-csc.ca/scc-csc/scc-csc/en/20302/1/document.do
+[Reeves]: https://decisions.scc-csc.ca/scc-csc/scc-csc/en/17405/1/document.do
+[résumé de l’affaire sur l’écoute électronique]: https://files.slaw.ca/cases/tse_2012-09-26.pdf
+[résumé de la Cour]: https://www.scc-csc.ca/judgments-jugements/cb/2023/40195/
 
 ## Les deux camps
 

@@ -1,48 +1,26 @@
-import C22.Analysis
+import Lean
+import C22
 
-/-!
-# Audit
+/-! Lake builds this root after the import-only package root. Select by the
+declaring module so private names and generated declarations count. An `example`
+leaves no declaration, so `warningAsError` in the lakefile rejects `sorry` there. -/
 
-The build fails if a theorem listed in the README starts to use `sorry` or a custom axiom.
-`propext` and `Quot.sound` are standard Lean axioms.
--/
-
-/-- info: 'C22.post_claim_does_not_follow' depends on axioms: [propext] -/
-#guard_msgs in
-#print axioms C22.post_claim_does_not_follow
-
-/-- info: 'C22.retention_by_day_180_is_possible' does not depend on any axioms -/
-#guard_msgs in
-#print axioms C22.retention_by_day_180_is_possible
-
-/-- info: 'C22.expired_order_requires_nothing' does not depend on any axioms -/
-#guard_msgs in
-#print axioms C22.expired_order_requires_nothing
-
-/-- info: 'C22.government_must_justify_iff' depends on axioms: [propext, Quot.sound] -/
-#guard_msgs in
-#print axioms C22.government_must_justify_iff
-
-/-- info: 'C22.retention_turns_on_section_eight' does not depend on any axioms -/
-#guard_msgs in
-#print axioms C22.retention_turns_on_section_eight
-
-/-- info: 'C22.secrecy_turns_on_section_one' does not depend on any axioms -/
-#guard_msgs in
-#print axioms C22.secrecy_turns_on_section_one
-
-/-- info: 'C22.premises_do_not_decide' depends on axioms: [propext] -/
-#guard_msgs in
-#print axioms C22.premises_do_not_decide
-
-/-- info: 'C22.no_declaration_before_assent' does not depend on any axioms -/
-#guard_msgs in
-#print axioms C22.no_declaration_before_assent
-
-/-- info: 'C22.part_one_not_in_federal_court_review' depends on axioms: [propext] -/
-#guard_msgs in
-#print axioms C22.part_one_not_in_federal_court_review
-
-/-- info: 'C22.one_path_to_win' does not depend on any axioms -/
-#guard_msgs in
-#print axioms C22.one_path_to_win
+open Lean in
+run_cmd do
+  let env ← getEnv
+  for path in ← System.FilePath.walkDir "C22" do
+    if path.extension == some "lean" then
+      let mod := ((path.withExtension "").components.foldl Name.str .anonymous)
+      unless mod == env.mainModule || env.header.moduleNames.contains mod do
+        throwError "package module {mod} is missing from the C22 import graph"
+  let allowed := [``propext, ``Quot.sound, ``Classical.choice]
+  for (name, info) in env.constants do
+    let owner := match env.getModuleIdxFor? name with
+      | some idx => env.header.moduleNames[idx]!
+      | none => env.mainModule
+    if (`C22).isPrefixOf owner then
+      if let .axiomInfo _ := info then
+        throwError "local axiom {name} in {owner}"
+      for dep in ← collectAxioms name do
+        unless allowed.contains dep do
+          throwError "{owner} declaration {name} depends on forbidden axiom {dep}"
