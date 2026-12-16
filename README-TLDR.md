@@ -2,20 +2,20 @@
 
 [Full brief](README.md) | [Website](https://lean-bill-c22.realmikechong.com)
 
-**Bottom line:** Bill C-22 could make companies keep up to six months of metadata, even about people who are suspected of nothing. It is not law yet. After royal assent, parts of it can be challenged in court, and the challenge has a real chance. No court has decided.
+**Bottom line:** Bill C-22 could make companies keep up to six months of metadata, even about people who are suspected of nothing. It is not law yet. After royal assent, parts of it can be challenged in court, including the rules on storage. No court has decided.
 
 *Status: December 16, 2026. Passed by both chambers, [awaiting royal assent](https://www.parl.ca/legisinfo/en/bill/45-1/c-22).*
 
 ## What it does
 
 - **Police and CSIS** can ask a telecom provider "do you serve this person or account?" without a judge.
-- **Companies** can be told to build access tools and to keep metadata. Retention rules cannot require message content, web browsing history or social media activities.
-- **Secrecy:** a company must not reveal a ministerial order, unless an exception applies.
+- **Companies** can be told to build access tools and to keep metadata. Storage regulations cannot require message content, web browsing history or social media activities. We assume the same limits apply to orders.
+- **Secrecy:** a company must keep even the invitation to comment on a proposed order secret unless an exception applies.
 - **Access is separate:** police still need legal authority to see the stored data.
 
 ## The viral claim
 
-"In 180 days, providers must start storing." **The bill does not say that.** The 180 days apply to Part 1. Storage is in Part 2. Cabinet chooses when Part 2 starts, and then a regulation or a ministerial order must require storage.
+"In 180 days, providers must start storing." **The bill does not say that.** The 180 days apply to Part 1. Storage is in Part 2. Cabinet chooses when Part 2 starts. A regulation or ministerial order must also require storage.
 
 ## Is it constitutional?
 
@@ -40,7 +40,7 @@ The main question is whether making a *company* store data is a search or seizur
 
 ## What Lean adds
 
-We wrote the bill and the legal tests in [Lean](https://lean-lang.org), a language that checks logic. In the model, the same storage facts can lead to a win or a loss. The answer depends on which legal argument a court accepts. Lean cannot predict that.
+We wrote parts of the bill and selected legal tests in [Lean](https://lean-lang.org), a language that checks logic. In the model, the same storage facts can lead to a win or a loss. In one example, the court finds that forced storage takes away control and covers too many people. In the other, it sees no state intrusion because the company keeps the data and police still need separate authority. Lean cannot predict that.
 
 ## What to watch
 

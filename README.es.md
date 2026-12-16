@@ -37,6 +37,7 @@ Un resumen breve y con fuentes sobre el proyecto de ley C-22 de Canadá, la *Ley
 - El gabinete puede dictar reglamentos que exijan a los «proveedores principales» crear capacidades de acceso y conservar categorías de metadatos hasta por seis meses.
 - El ministro de Seguridad Pública puede imponer los mismos deberes a cualquier proveedor de servicios electrónicos mediante una orden. Una orden dura dos años como máximo y requiere la aprobación del Comisionado de Inteligencia (*Intelligence Commissioner*).
 - Un proveedor no debe divulgar una orden, su contenido ni la invitación del ministro a comentarla, salvo que lo permita la Ley, la orden, el ministro o la *Ley de Pruebas de Canadá* (*Canada Evidence Act*). Esta prohibición no tiene fecha de fin.
+  Si se solicita, el ministro debe permitir la divulgación a un regulador si la información es pertinente para su trabajo. El ministro puede fijar condiciones (artículo 15(2)).
 - La sanción administrativa máxima habitual es de 50 000 dólares canadienses para una persona física y de 250 000 para cualquier
   otra persona. Cada día cuenta como una infracción distinta según el artículo 29(3). El incumplimiento de un acuerdo de
   cumplimiento puede duplicar la sanción. Algunas infracciones, como divulgar una orden, pueden en cambio
@@ -44,7 +45,7 @@ Un resumen breve y con fuentes sobre el proyecto de ley C-22 de Canadá, la *Ley
 
 **Límites en la Parte 2**
 
-- Las reglas de conservación no pueden exigir datos que revelen el contenido de los mensajes, el historial de navegación web ni la actividad en redes sociales.
+- Los reglamentos no pueden exigir datos que revelen el contenido de los mensajes, el historial de navegación web ni la actividad en redes sociales. Suponemos que esas exclusiones también se aplican a las órdenes. Suponemos que solo el gabinete debe determinar que cada categoría y todas sus partes son esenciales. Ambas lecturas son discutibles.
 - Las reglas de conservación y de capacidades no permiten por sí mismas que la policía o el CSIS vean información personal. Para eso se necesita otra autorización legal. Los inspectores que verifican el cumplimiento pueden examinar los datos electrónicos de un proveedor (artículo 20).
 - Un proveedor no tiene que descifrar datos que el usuario cifró, salvo que el proveedor haya suministrado el cifrado y tenga los medios para descifrarlos.
 - Un proveedor no tiene que cumplir cuando ello introduzca una «vulnerabilidad sistémica». La definición excluye los riesgos que se refieren solo a personas que ya están bajo una orden judicial (*warrant*) u otra autorización similar.
@@ -85,7 +86,7 @@ Un resumen breve y con fuentes sobre el proyecto de ley C-22 de Canadá, la *Ley
 
 | Medida | Principal argumento en contra | Principal argumento a favor | Nuestra valoración del riesgo |
 | --- | --- | --- | --- |
-| Conservación de metadatos | Artículo 8 de la *Carta Canadiense de Derechos y Libertades* (registros o incautaciones irrazonables): puede almacenar datos de personas de las que no se sospecha nada, sin juez. En *Bykovets* (2024), la Corte consideró que una solicitud de la policía de una dirección IP era un registro. Extender ese razonamiento a la conservación es discutido. | Una empresa almacena los datos, no el Estado. La policía sigue necesitando otra facultad legal para obtenerlos. | La más alta, si las reglas son amplias |
+| Conservación de metadatos | Artículo 8 de la *Carta Canadiense de Derechos y Libertades* (registros o incautaciones irrazonables): puede almacenar datos de personas de las que no se sospecha nada, sin juez. En *Bykovets* (2024), la Corte consideró que una solicitud de la policía de una dirección IP era un registro. Quienes impugnan argumentan que la ley hace que el proveedor actúe por el Estado. Si el almacenamiento forzoso cuenta como registro o incautación es discutido. | Una empresa almacena los datos, no el Estado. La policía sigue necesitando otra facultad legal para obtenerlos. | La más alta, si las reglas son amplias |
 | Secreto de las órdenes | Artículo 2(b) (libertad de expresión): la prohibición no tiene fecha de fin y cubre incluso la invitación a comentar. La [Declaración sobre la Carta](https://www.justice.gc.ca/eng/csj-sjc/pl/charter-charte/c22_2.html) del gobierno dice que este derecho entra en juego. | Artículo 1 (límites razonables): protege los métodos policiales, y el ministro debe ponderar el interés público en la divulgación. | Medio |
 | Solicitudes de confirmación de la policía y del CSIS | Artículo 8: ningún juez las aprueba antes. El artículo 20.22 de la ley del CSIS no añade un criterio de sospecha propio a los límites de los artículos 12 y 16. | Dan un dato básico, y el proveedor puede pedir a un juez que las anule. | Medio |
 | Incautación urgente de información de abonados | Artículo 8: no hay orden de un juez, y el artículo no exige aviso después. | Los tribunales aceptan desde hace tiempo los registros urgentes, y deben existir las condiciones para una orden. | Medio |
@@ -97,7 +98,7 @@ Esta clasificación es una opinión, no un resultado de Lean. La Declaración so
 ### Quién puede demandar, dónde y cuándo
 
 - **Ahora:** nadie puede pedir a un tribunal que anule el proyecto, porque todavía no es ley. El gabinete federal puede pedir una opinión a la Corte Suprema, y el gabinete de una provincia puede pedirla a su propio tribunal de apelación.
-- **Después de la sanción real:** una persona o empresa cuyos propios derechos resulten afectados puede demandar al Fiscal General de Canadá, normalmente ante un tribunal superior provincial. Un grupo de interés público también puede demandar si el tribunal le reconoce legitimación. Una empresa no puede basarse sin más en los derechos de privacidad de sus clientes.
+- **Después de la sanción real:** una persona o empresa cuyos propios derechos resulten afectados puede demandar al Fiscal General de Canadá, normalmente ante un tribunal superior provincial. Un grupo de interés público también puede demandar si el tribunal le reconoce legitimación. Una empresa no es titular de los derechos de privacidad de sus clientes. En *Rogers* ([2016 ONSC 70, resumen](https://www.blg.com/en/insights/2016/01/production-order-challenge-results-in-recognition-of-duty-to-assert-consumer-privacy-rights)), un juez de primera instancia de Ontario permitió que Rogers y Telus alegaran esos derechos frente a órdenes de entrega de registros.
 - **El principal obstáculo es el momento.** La conservación todavía no tiene reglamento ni orden, así que el gobierno puede alegar que el caso es prematuro. El caso se fortalece cuando existe un reglamento o una orden.
 - **Después de una solicitud de confirmación:** un proveedor puede presentar una solicitud por escrito dentro de cinco días hábiles
   desde que la recibe. Si la solicitud es de la policía, debe avisar al agente antes de que venza el plazo de la respuesta y
@@ -112,7 +113,10 @@ Esta clasificación es una opinión, no un resultado de Lean. La Declaración so
 - **En un caso penal:** una persona acusada puede impugnar una facultad de la Parte 1 que produjo prueba
   en su contra o una regla de la Parte 2 que se le acusa de infringir. También puede impugnar una regla de la Parte 2
   relacionada con la forma en que se obtuvo la prueba. Para excluir la prueba se requiere una violación de sus propios derechos.
+  En [*Big M*](https://decisions.scc-csc.ca/scc-csc/scc-csc/en/43/1/document.do), la Corte dijo que cualquier persona acusada puede impugnar la ley en que se basa la acusación.
+  Un proveedor puede impugnar una solicitud de confirmación de la policía si se le acusa de desobedecerla sin excusa legal. La multa máxima es de 5000 dólares (artículo 487.0197 del Código Penal de Canadá, *Criminal Code*).
 - **La respuesta del Parlamento:** el proyecto no usa la cláusula derogatoria (*notwithstanding clause*, artículo 33). El Parlamento podría usarla más adelante para mantener la ley en vigor a pesar de los artículos 2 u 8, por períodos de cinco años.
+  En [*English Montreal School Board*](https://www.scc-csc.ca/judgments-jugements/cb/2026/41231/), cuatro de siete jueces dijeron que un tribunal aún puede declarar una violación de la Carta sin dejar sin efecto la ley. La Corte no hizo esa declaración allí.
 
 No encontramos ninguna demanda al 16 de diciembre de 2026. OpenMedia dijo a [BetaKit](https://betakit.com/civil-liberties-advocates-say-canada-is-making-generational-mistake-as-bill-c-22-moves-to-become-law/) que «buscará apoyar una impugnación judicial» (traducción).
 
@@ -130,7 +134,8 @@ Lean también comprueba qué pasa si un tribunal acepta el argumento de cualquie
 
 **¿Qué se supone?** Imagine que un proveedor debe conservar direcciones IP durante seis meses. Los datos
 siguen en la empresa. La regla no da a la policía ninguna facultad para leerlos. Suponga que el fin es
-la investigación, que los usuarios pierden el control y que la regla alcanza a demasiadas personas inocentes.
+la investigación, que los usuarios pierden el control y que la regla alcanza a muchas personas de las que no se sospecha nada.
+Suponga que el proveedor, de otro modo, borraría los datos antes.
 Suponga también que el gobierno no logra justificar el límite.
 
 **¿Qué debe decidir un tribunal?** El artículo 8 protege a las personas contra los registros
@@ -141,17 +146,27 @@ decisiones explican por qué importa la respuesta.
 - [Bykovets] llegó a ese resultado para una solicitud de la policía de una dirección IP.
 - [Reeves] sostuvo que llevarse un computador quitaba el control de sus datos incluso antes de que la policía los leyera.
 
-Los dos primeros casos tratan de solicitudes de la policía. Aplicar su razonamiento sobre la privacidad al almacenamiento
-requiere un argumento aparte. Quien impugna también argumenta que el almacenamiento forzoso quita el
-control, de manera muy parecida a llevarse el computador. El gobierno argumenta que el proveedor conserva
-los datos y que la policía sigue necesitando una autorización aparte. Lean comprueba que cualquiera de los dos argumentos puede
-encajar con los mismos hechos y con las reglas que el modelo trata como establecidas. Solo un tribunal puede elegir.
+Los tres ejemplos suponen que los usuarios pueden esperar razonablemente privacidad en los datos almacenados.
+En los dos ejemplos ganadores, el tribunal acepta el argumento de *Reeves* sobre la pérdida de control.
+También concluye que la regla alcanza a demasiadas personas para ser razonable.
+En el ejemplo perdedor, el tribunal no ve ninguna intromisión del Estado cuando solo el proveedor almacena los datos.
+La policía sigue necesitando una autorización aparte para obtenerlos.
+
+Hay dos argumentos más a favor de los usuarios. *Broyles* y *Buhay* preguntan si un particular
+habría actuado igual sin la participación del Estado. *Eldridge* explica cuándo se aplica la
+Carta a un organismo privado que ejecuta un programa del gobierno.
+[ABlawg](https://ablawg.ca/2026/10/19/decrypting-bill-c-22-part-2-keeping-tabs-c-22-and-the-year-now-half-year-of-metadata-retention/)
+argumenta que el almacenamiento forzoso hace que los proveedores actúen por el Estado. Eso es un comentario.
+*Dyment* trató de una toma sin consentimiento. *McKinlay* trató la entrega obligatoria
+de registros como una incautación. Aplicar cualquiera de los dos argumentos solo al almacenamiento es discutido.
 
 *Collins* pregunta si un registro estaba autorizado, si la ley era razonable y si
 el registro se llevó a cabo de manera razonable. Aquí suponemos una ejecución correcta y ponemos a prueba la ley.
 *Goodwin* explica cómo un tribunal sopesa el fin, la fiabilidad y las salvaguardas de un registro.
+*Chehil* trata de las falsas alarmas de un método de registro. Una regla puede alcanzar a muchas personas aunque no cometa ningún error.
 *Tse* concluyó que una ley de interceptación de emergencia carecía de rendición de cuentas, incluido el aviso posterior.
 Aplicar ese razonamiento a las incautaciones urgentes o a las órdenes secretas es un supuesto adicional.
+En *Wakeling*, tres jueces no vieron necesidad de un aviso aparte sobre el intercambio cuando las personas ya habían recibido aviso de la interceptación. El gobierno podría argumentar que aquí también bastan otras salvaguardas.
 
 El artículo 1 permite al gobierno defender un límite a un derecho. *Oakes* exige un objetivo importante
 y una manera proporcionada de alcanzarlo. Un tribunal sopesa la prueba. Cuando ninguna de las partes
@@ -164,11 +179,11 @@ prueba un punto, pierde ese punto la parte que debía probarlo.
 | `expired_order_requires_nothing` | Una orden vencida deja de exigir almacenamiento. |
 | `government_must_justify_iff` | En cinco de siete facultades, el gobierno debe justificar cualquier registro. |
 | `subscriber_burden` | Quien impugna debe demostrar que una ley de registro aprobada por un juez es irrazonable. |
-| `subscriber_defect` | Ni siquiera un juez puede salvar un método de registro que alcanza a demasiados inocentes. |
-| `confirmation_open` | Una respuesta de sí o no sobre un servicio no tiene por qué contar como registro. |
-| `capability_can_infringe` | Exigir herramientas de acceso podría violar el artículo 8. |
-| `premises_do_not_decide` | Los mismos hechos de almacenamiento permiten que quien impugna gane o pierda. |
-| `retention_win_requires_duty` | Una pretensión contra el almacenamiento real necesita un deber vigente. |
+| `subscriber_defect` | Un registro aprobado por un juez viola el artículo 8 si el tribunal concluye que hay demasiadas falsas alarmas. |
+| `confirmation_open` | El modelo no decide si una solicitud de la policía de una respuesta de sí o no es un registro. |
+| `capability_open` | El modelo no decide si exigir herramientas de acceso viola el artículo 8. |
+| `premises_do_not_decide` | Con los mismos hechos de almacenamiento, quien impugna puede ganar contra la ley, ganar solo contra el reglamento o perder ambas impugnaciones. |
+| `retention_win_requires_duty` | El modelo exige un deber vinculante para que gane quien impugna el almacenamiento real. |
 
 Cinco medidas carecen de aprobación individual. Son las solicitudes de la policía y del CSIS,
 la incautación urgente, el almacenamiento y las herramientas de acceso. Quien impugna debe primero establecer que hay un registro.
@@ -195,26 +210,29 @@ puede mantenerse si está lo bastante vinculada a una ley federal válida.
 | --- | --- |
 | `conditional_permission_can_limit` | El permiso para hablar puede dejar una publicación prohibida. |
 | `different_proceedings` | El artículo 11 cubre el proceso penal, pero puede dejar fuera una sanción civil. |
-| `part_two_exclusion_possible` | La prueba vinculada por el contexto a una violación del almacenamiento puede excluirse. |
+| `part_two_exclusion_possible` | Una persona usuaria acusada puede lograr que se excluya la prueba si está estrechamente vinculada a una violación de sus derechos y admitirla desprestigiaría la justicia. |
 | `ancillary_validity` | Una ley federal puede cubrir un asunto provincial estrechamente vinculado. |
 | `federalism_survives` | Una anulación no puede suplir la falta de competencia federal. |
 | `notice_window` | Con los dos plazos habituales, un proveedor debe dar aviso a más tardar el día 14. |
-| `disclosure_only` | Una mala decisión de divulgación puede caer sin anular la orden. |
-| `regulation_alone_falls` | Una regla de siete meses falla mientras la ley que permite seis meses sigue en pie. |
-| `tailored_first` | Un tribunal conserva el resto de una ley cuando basta una reparación más estrecha. |
+| `unbalanced_disclosure` | En revisión, una decisión de divulgación falla si el ministro omitió la ponderación de intereses exigida. |
+| `regulation_alone_falls` | En un ejemplo, una regla de siete meses excede la Ley mientras la facultad de exigir seis meses sigue en pie. |
+| `charter_regulation_falls` | En un ejemplo, una regla de seis meses encaja en la Ley pero viola la Carta. La Ley sigue en pie. |
+| `tailored_first` | El modelo descarta anular toda la ley si el tribunal concluye que una reparación más estrecha basta. |
 
 ### Alcance y fuentes
 
 El modelo pone a prueba la ley que permite almacenar una categoría permitida. Pone a prueba el reglamento
 real por separado con los mismos hechos. El modelo permite la revisión de un reglamento o una orden una vez
 dictados, incluso antes de que se apliquen, si la controversia está madura. Una decisión de divulgación posterior tiene
-su propia revisión. Suponemos una revisión ordinaria de razonabilidad y un error lo bastante
-grave para justificar una reparación. Contamos los días corridos sin ajustes por feriados y usamos un
+su propia revisión. Cada caso pone a prueba un solo objetivo. Dejamos fuera el secreto sobre las exenciones de los artículos 14(a) y (e).
+Los tribunales deciden por sí mismos las cuestiones constitucionales. Suponemos una revisión ordinaria de razonabilidad en las demás cuestiones y un error lo bastante grave para justificar una reparación.
+El tribunal decide si la propia Ley exige el límite o si lo eligió un funcionario. Contamos los días corridos sin ajustes por feriados y usamos un
 tope de 731 días para dos años. Dejamos fuera las inspecciones, las solicitudes extranjeras, el acceso del público a los procesos
 judiciales y una prueba completa de la presunción de inocencia del artículo 11(d).
 
 [Bill.lean](C22/Bill.lean) registra el texto. [Analysis.lean](C22/Analysis.lean) da
 los ejemplos. [Authorities.lean](C22/Authorities.lean) enumera los casos y las verificaciones de fuentes.
+Usamos el resumen del caso de la Corte para la votación en *English Montreal School Board*.
 Comprobamos los pasajes pertinentes en las sentencias, salvo la prueba de *Wigglesworth*.
 Ese caso explica cuándo una sanción cuenta como castigo para el artículo 11. Comprobamos esa
 prueba mediante [Charterpedia][s11].
@@ -222,10 +240,13 @@ Otros resúmenes útiles son el [resumen del caso de interceptación] y el [resu
 cómo una provincia puede pedir una opinión a su tribunal de apelación.
 
 Para ejecutar las pruebas y la [auditoría](C22/Audit.lean), instale
-[elan](https://github.com/leanprover/elan) y ejecute `lake build`. La auditoría comprueba todas las
-declaraciones del [paquete](C22/). Solo se permiten como supuestos básicos `propext`, `Quot.sound` y `Classical.choice` de Lean.
+[elan](https://github.com/leanprover/elan) y ejecute `lake build`. Luego ejecute `lake env leanchecker C22 C22.Audit` para volver a comprobar las pruebas guardadas.
+La auditoría del [paquete](C22/) rechaza axiomas locales, usos de `sorry` y declaraciones inseguras (*unsafe*), parciales u opacas en los módulos importados.
+Permite los auxiliares de constructores propios de Lean. Comprueba las declaraciones guardadas, así que no puede comprobar los ejemplos descartados.
+La auditoría por sí sola puede pasar por alto una prueba falsificada. Ninguna de las dos comprobaciones verifica la ley ni los supuestos.
+Solo se permiten como supuestos básicos `propext`, `Quot.sound` y `Classical.choice` de Lean.
 
-Dos revisores de IA encontraron errores en versiones anteriores. Esos errores se corrigieron.
+Tres revisores de IA encontraron errores en versiones anteriores. Esos errores se corrigieron.
 Ningún abogado lo ha revisado.
 
 [s11]: https://www.justice.gc.ca/eng/csj-sjc/rfc-dlc/ccrf-ccdl/check/art11.html

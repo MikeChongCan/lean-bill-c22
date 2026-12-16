@@ -13,6 +13,8 @@ inductive Authority where
   | montreal | cbc2011 | firearms | ford | wittwer
   | irwinToy | oakes | genetic | lacombe | bedford | wigglesworth | guindon
   | vavilov | auer | dore | schachter | ontarioG | edwards | grant
+  | buhay | broyles | eldridge | dyment | mckinlay | wakeling | slaight
+  | englishMontreal | rogers | bigM
   | downtown | disabilities | marriage | impact
 
 structure Source where
@@ -26,6 +28,18 @@ judgments also supply pinpoints where reproductions lack page numbers.
 For Wigglesworth the available judgment excerpt omits the test.
 Reeves and Laroche supply analogies only. Tse also has a settled, narrow use. -/
 def Authority.source : Authority → Source
+  | .buhay => ⟨"R v Buhay, 2003 SCC 30", some "28-29", .judgment, .analogy⟩
+  | .broyles => ⟨"R v Broyles, [1991] 3 SCR 595", none, .judgment, .analogy⟩
+  | .eldridge => ⟨"Eldridge v BC, [1997] 3 SCR 624", some "20-24, 43", .judgment, .settled⟩
+  | .dyment => ⟨"R v Dyment, [1988] 2 SCR 417", some "p 431", .judgment, .analogy⟩
+  | .mckinlay => ⟨"R v McKinlay Transport, [1990] 1 SCR 627", some "p 642", .judgment, .analogy⟩
+  | .wakeling => ⟨"Wakeling v US, 2014 SCC 72", some "68-70 (plurality)", .judgment, .analogy⟩
+  | .slaight => ⟨"Slaight Communications v Davidson, [1989] 1 SCR 1038",
+      some "Lamer J on discretion", .judgment, .settled⟩
+  | .englishMontreal => ⟨"English Montreal School Board v Quebec, 2026 SCC 41",
+      some "Case in Brief, breakdown on declarations", .secondary, .settled⟩
+  | .rogers => ⟨"R v Rogers Communications, 2016 ONSC 70", some "38", .judgment, .background⟩
+  | .bigM => ⟨"R v Big M Drug Mart, [1985] 1 SCR 295", some "pp 313-314", .judgment, .background⟩
   | .montreal => ⟨"Montréal v 2952-1366 Québec, 2005 SCC 62", some "72", .judgment, .settled⟩
   | .cbc2011 => ⟨"CBC v Canada, 2011 SCC 2", some "33-37", .judgment, .settled⟩
   | .firearms => ⟨"Reference re Firearms Act, 2000 SCC 31", some "27", .judgment, .settled⟩
@@ -39,7 +53,7 @@ def Authority.source : Authority → Source
   | .hunter => ⟨"Hunter v Southam, [1984] 2 SCR 145", some "pp 161, 166", .judgment, .settled⟩
   | .goodwin => ⟨"Goodwin v BC, 2015 SCC 46", some "56-57, 67, 70", .judgment, .settled⟩
   | .chehil => ⟨"R v Chehil, [2013] 3 SCR 220", some "51", .judgment, .settled⟩
-  | .tse => ⟨"R v Tse, 2012 SCC 16", some "82-84", .judgment, .settled⟩
+  | .tse => ⟨"R v Tse, 2012 SCC 16", some "82-85", .judgment, .settled⟩
   | .irwinToy => ⟨"Irwin Toy v Quebec, [1989] 1 SCR 927",
       some "pp 967, 971, 976", .judgment, .settled⟩
   | .oakes => ⟨"R v Oakes, [1986] 1 SCR 103", some "pp 138-40", .judgment, .settled⟩
@@ -50,7 +64,7 @@ def Authority.source : Authority → Source
       some "76, 111-113, 120, 123", .judgment, .settled⟩
   | .wigglesworth => ⟨"R v Wigglesworth, [1987] 2 SCR 541", some "pp 560-561", .secondary, .settled⟩
   | .guindon => ⟨"Guindon v Canada, [2015] 3 SCR 3", some "45, 52, 64, 76", .judgment, .settled⟩
-  | .vavilov => ⟨"Canada v Vavilov, 2019 SCC 65", some "85", .judgment, .settled⟩
+  | .vavilov => ⟨"Canada v Vavilov, 2019 SCC 65", some "55-57, 85", .judgment, .settled⟩
   | .auer => ⟨"Auer v Auer, 2024 SCC 36", some "3", .judgment, .settled⟩
   | .dore => ⟨"Doré v Barreau du Québec, 2012 SCC 12", some "57", .judgment, .settled⟩
   | .schachter => ⟨"Schachter v Canada, [1992] 2 SCR 679", some "p 697", .judgment, .settled⟩
@@ -63,7 +77,9 @@ def Authority.source : Authority → Source
   | .marriage => ⟨"Same-Sex Marriage Reference, 2004 SCC 79", none, .judgment, .background⟩
   | .impact => ⟨"Impact Assessment Act Reference, 2023 SCC 23", some "50", .judgment, .background⟩
 
-theorem settled_checked (a : Authority) (h : a.source.role = .settled) :
+/-- Checks only entries tagged settled in the source register. It does
+not check the correspondence between legal propositions and judgments. -/
+theorem settled_entries_have_metadata (a : Authority) (h : a.source.role = .settled) :
     a.source.checked ≠ .unchecked ∧ a.source.pinpoint ≠ none ∧ a.source.citation ≠ "" := by
   cases a <;> first | exact absurd h (by decide) | decide
 

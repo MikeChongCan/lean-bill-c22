@@ -73,9 +73,21 @@ def RetentionRule.WithinAct (r : RetentionRule) : Prop :=
   r.months ≤ 6 ∧ r.reasonablePeriod ∧ r.revealsContent = false ∧
     r.revealsBrowsingHistory = false ∧ r.revealsSocialMediaActivity = false
 
-/-- A cabinet regulation that requires retention, under SAAIA 5(2)(d). -/
+/-- One challenged term of a regulation or section 7 order. -/
+inductive Duty where
+  | retain (rule : RetentionRule)
+  | capability
+
+/-- Two open readings of s. 7(1). We apply the s. 5(4) exclusions to orders
+as limits on permissible terms. We treat s. 5(4.1) as a condition on cabinet
+alone, so orders need no separate finding of essentiality. Both are disputed. -/
+def Duty.WithinAct : Duty → Prop
+  | .retain r => r.WithinAct
+  | .capability => True
+
+/-- One term under SAAIA 5(2). -/
 structure Regulation where
-  rule : RetentionRule
+  duty : Duty
   made : Day
   inForceFrom : Day
   /-- SAAIA 5(3): cabinet took the listed factors into account. -/
@@ -87,20 +99,13 @@ structure Regulation where
   needsSystemicVulnerability : Prop
   forCommencement : Prop := False
 
-/-- The express conditions on a retention regulation. The final text has no express "necessary and
+/-- Conditions on a section 5 regulation. The final text has no express "necessary and
 proportionate" condition here: the House rejected Senate amendments 4(b)(ii) to (vi). It said that
 cabinet must consider this in any case. -/
 def Regulation.MeetsAct (r : Regulation) : Prop :=
-  r.rule.WithinAct ∧ r.factorsConsidered ∧ r.categoryEssential ∧ r.made ≤ r.inForceFrom
-
-/-- One challenged term of a section 7 order. -/
-inductive Duty where
-  | retain (rule : RetentionRule)
-  | capability
-
-def Duty.WithinAct : Duty → Prop
-  | .retain r => r.WithinAct
-  | .capability => True
+  r.duty.WithinAct ∧ r.factorsConsidered ∧
+    (match r.duty with | .retain _ => r.categoryEssential | .capability => True) ∧
+    r.made ≤ r.inForceFrom
 
 /-- Capability design limits are outside the model. -/
 structure MinisterialOrder where
@@ -129,7 +134,7 @@ structure MinisterialOrder where
   needsSystemicVulnerability : Prop
   forCommencement : Prop := False
 
-/-- The express conditions on an order that requires retention. Two years is at most 731 days (with
+/-- Conditions on a section 7 order. Two years is at most 731 days (with
 a leap day), and the model counts the first and the last day. -/
 def MinisterialOrder.MeetsAct (o : MinisterialOrder) : Prop :=
   o.duty.WithinAct ∧ o.validFrom ≤ o.validUntil ∧ o.validUntil < o.validFrom + 731 ∧
@@ -167,19 +172,22 @@ theorem no_order_no_displacement (p : ProviderStatus) (t : Timeline) (day : Day)
   rintro ⟨_, o, present, _⟩
   simp [h] at present
 
-/-- A regulation requires this provider to keep metadata today. -/
-def ProviderStatus.RetainByRegulation (p : ProviderStatus) (t : Timeline) (today : Day) : Prop :=
+/-- Section 5 duties, subject to sections 6 and 12. -/
+def ProviderStatus.Regulated (p : ProviderStatus) (t : Timeline) (today : Day) (d : Duty) : Prop :=
   p.isCoreProvider ∧ ¬ p.exemptForNow ∧ ¬ p.Displaced t today ∧
-    ∃ r, p.regulation = some r ∧
+    ∃ r, p.regulation = some r ∧ r.duty = d ∧
       t.PartTwoTiming r.made today (.effect r.forCommencement) ∧
       r.MeetsAct ∧ r.inForceFrom ≤ today ∧ ¬ r.needsSystemicVulnerability
 
-/-- A ministerial order requires this provider to keep metadata today. -/
-def ProviderStatus.RetainByOrder (p : ProviderStatus) (t : Timeline) (today : Day) : Prop :=
-  ∃ o, p.order = some o ∧ o.Operative t today ∧ ∃ r, o.duty = .retain r
+def ProviderStatus.Ordered (p : ProviderStatus) (t : Timeline) (today : Day) (d : Duty) : Prop :=
+  ∃ o, p.order = some o ∧ o.Operative t today ∧ o.duty = d
 
-/-- A provider must keep metadata only if Part 2 is in force and a regulation or an order requires
-it. -/
+def ProviderStatus.RetainByRegulation (p : ProviderStatus) (t : Timeline) (today : Day) : Prop :=
+  ∃ r, p.Regulated t today (.retain r)
+
+def ProviderStatus.RetainByOrder (p : ProviderStatus) (t : Timeline) (today : Day) : Prop :=
+  ∃ r, p.Ordered t today (.retain r)
+
 def MustRetain (t : Timeline) (today : Day) (p : ProviderStatus) : Prop :=
   p.RetainByRegulation t today ∨ p.RetainByOrder t today
 
@@ -258,10 +266,10 @@ def Instrument.grantsAccess : Instrument → Bool
 
 /-- Match the operative duty to the challenged category and instrument. -/
 def ProviderStatus.Compelled (p : ProviderStatus) (t : Timeline) (day : Day)
-    (r : RetentionRule) (kind : Instrument) : Prop :=
+    (d : Duty) (kind : Instrument) : Prop :=
   match kind with
-  | .regulation => p.RetainByRegulation t day ∧ ∃ x, p.regulation = some x ∧ x.rule = r
-  | .order => p.RetainByOrder t day ∧ ∃ x, p.order = some x ∧ x.duty = .retain r
+  | .regulation => p.Regulated t day d
+  | .order => p.Ordered t day d
 
 /-- The specific provisions examined for later notice to the data subject.
 Neither Code 487.11(b) nor SAAIA 14 mandates it. Other laws are outside this lookup. -/
@@ -280,40 +288,59 @@ def Permission.Covers : Permission → Prop
   | .unconditional => True
   | .conditional met => met
 
-/-- A decision on a provider request concerning its section 7 order. -/
+/-- SAAIA 14(a),(c),(d). An invitation can precede any section 7 order. -/
+inductive Subject where
+  | order (o : MinisterialOrder)
+  | invitation (sent : Day)
+
+def Subject.made : Subject → Day
+  | .order o => o.made
+  | .invitation sent => sent
+
 structure DisclosureDecision where
   made : Day
   permission : Permission
   /-- Section 15(2.1), separate from the section 7 balance. -/
   ministerBalanced : Prop
   forCommencement : Prop := False
+  /-- Section 15(2). The provider requests disclosure to the relevant regulator. -/
+  relevantToRegulator : Prop := False
+
+/-- Permission concerns the requested recipient. Assume any terms imposed
+are considered reasonable by the Minister. They may still be unmet. -/
+def DisclosureDecision.MeetsAct (d : DisclosureDecision) : Prop :=
+  d.ministerBalanced ∧ (d.relevantToRegulator → d.permission ≠ .refused)
 
 structure Disclosure where
   permittedByOrder : Prop
   otherwisePermitted : Prop
   decision : Option DisclosureDecision
+  /-- For a request about the invitation itself, its date. Otherwise use the order. -/
+  invitation : Option Day := none
 
-/-- The section 7 order must already exist when the section 15 decision is made.
-Section 14(c) also covers past orders. -/
-def DisclosureDecision.Follows (d : DisclosureDecision) (o : MinisterialOrder) (t : Timeline) :
-    Prop :=
-  t.PartTwoTiming o.made d.made .review
+def DisclosureDecision.Follows (d : DisclosureDecision) (subject : Subject) (t : Timeline) : Prop :=
+  t.PartTwoTiming subject.made d.made .review
 
-def Disclosure.Barred (a : Disclosure) (o : MinisterialOrder) (t : Timeline) (day : Day) : Prop :=
-  t.PartTwoTiming o.made day (.effect o.forCommencement) ∧
-    ¬ (a.permittedByOrder ∨ a.otherwisePermitted ∨
-      ∃ d, a.decision = some d ∧ d.Follows o t ∧
+def Disclosure.Barred (a : Disclosure) (subject : Subject) (t : Timeline) (day : Day) : Prop :=
+  t.PartTwoTiming subject.made day (.effect (match subject with
+    | .order o => o.forCommencement
+    | .invitation _ => False)) ∧
+    ¬ ((match subject with | .order _ => a.permittedByOrder | .invitation _ => False) ∨
+      a.otherwisePermitted ∨ ∃ d, a.decision = some d ∧ d.Follows subject t ∧
         t.PartTwoTiming d.made day (.effect d.forCommencement) ∧ d.permission.Covers)
 
-/-- Alternative proceedings for a breach of section 14. -/
+/-- Proceedings for the challenged provision. -/
 inductive Proceeding
+  /-- Code 487.0197, confirmation branch only. Contravention without lawful
+  excuse carries a summary conviction fine up to $5,000. -/
+  | confirmation0197
   | prosecution41
   | violation29
 
 /-- SAAIA 41(1)(a) and (2) impose a summary conviction fine.
 Sections 28 and 29 provide a compliance penalty. -/
 def Proceeding.summaryConviction : Proceeding → Bool
-  | .prosecution41 => true
+  | .confirmation0197 | .prosecution41 => true
   | .violation29 => false
 
 /-- The police cases concern requests to providers. An urgent taking need not be
