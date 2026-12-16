@@ -8,31 +8,35 @@ namespace C22
 
 /-- Ways to put the question before a court. -/
 inductive Route
-  /-- Cabinet asks the Supreme Court (*Supreme Court Act*, s. 53). It can ask about a draft law:
-  *Reference re Same-Sex Marriage*, 2004 SCC 79. -/
+  /-- The federal cabinet asks the Supreme Court (*Supreme Court Act*, s. 53). It can ask about a
+  draft law: *Reference re Same-Sex Marriage*, 2004 SCC 79. -/
   | federalReference
-  /-- A person or group asks a court to declare the law invalid (section 52(1)). -/
+  /-- A provincial cabinet asks its court of appeal, as in *Reference re Impact Assessment Act*,
+  2023 SCC 23. -/
+  | provincialReference
+  /-- A person or group asks a court, usually a provincial superior court, to declare the law
+  invalid (section 52(1)). -/
   | declaration
-  /-- A provider asks the Federal Court to review an order or decision (SAAIA 17). -/
-  | judicialReview
+  /-- Judicial review of a Part 2 regulation, order or decision in the Federal Court. -/
+  | federalCourtReview
+  /-- An accused person challenges a Part 1 power that produced evidence against them. -/
+  | criminalCase
   deriving DecidableEq, Repr
 
-/-- Facts about the person or group that sues. -/
+/-- The person or group that sues. -/
 structure Claimant where
-  /-- The law affects the claimant's own rights. -/
+  /-- The law affects the claimant's own rights. A company cannot simply rely on the privacy rights
+  of its customers. -/
   directlyAffected : Prop
-  /-- The three factors from *Downtown Eastside*, 2012 SCC 45, and *Council of Canadians with
-  Disabilities*, 2022 SCC 27. -/
-  seriousIssue : Prop
-  genuineInterest : Prop
-  reasonableAndEffective : Prop
-  /-- The court weighs the three factors together and decides to grant standing. -/
-  courtGrantsPublicInterest : Prop
+  /-- The court grants public interest standing. It weighs three factors together: a serious issue,
+  a genuine interest, and a reasonable and effective way to bring the case (*Downtown Eastside*,
+  2012 SCC 45; *Council of Canadians with Disabilities*, 2022 SCC 27). The result is the court's
+  decision, so the model takes it as one finding. -/
+  publicInterestStanding : Prop
+  isProvider : Prop
 
-/-- A claimant has standing in its own right, or because the court grants public interest standing.
-The three factors inform the court's decision. They are not a checklist that forces it. -/
 def Claimant.HasStanding (c : Claimant) : Prop :=
-  c.directlyAffected ∨ c.courtGrantsPublicInterest
+  c.directlyAffected ∨ c.publicInterestStanding
 
 /-- Facts about one case on one day. -/
 structure Case where
@@ -42,20 +46,28 @@ structure Case where
   measure : Measure
   /-- The court finds that the case is not too early or too hypothetical. -/
   ripe : Prop
-  /-- Cabinet chooses to refer the question. -/
-  cabinetRefers : Prop
-  /-- The Minister made an order or decision about this claimant. -/
-  decisionMade : Prop
-  /-- SAAIA 17(1): the provider gave the Minister 15 days' notice. -/
+  federalCabinetRefers : Prop
+  provincialCabinetRefers : Prop
+  /-- There is a Part 2 regulation, order or decision to review. -/
+  actToReview : Prop
+  /-- SAAIA 17(1): a provider gave the Minister 15 days' written notice. -/
   noticeGiven : Prop
+  /-- *Federal Courts Act*, s. 18.1(2): the case meets the 30-day limit for decisions, has an
+  extension, or the limit does not apply. -/
+  inTime : Prop
+  /-- The power produced evidence that is used against the claimant in a criminal case. -/
+  evidenceUsedAgainstClaimant : Prop
 
 /-- When a court can hear the case by each route. -/
 def Case.CanBeHeard (c : Case) : Route → Prop
-  | .federalReference => c.cabinetRefers
+  | .federalReference => c.federalCabinetRefers
+  | .provincialReference => c.provincialCabinetRefers
   | .declaration => c.timeline.Enacted c.today ∧ c.claimant.HasStanding ∧ c.ripe
-  | .judicialReview =>
-      c.timeline.PartTwoInForce c.today ∧ c.claimant.directlyAffected ∧
-        c.decisionMade ∧ c.noticeGiven
+  | .federalCourtReview =>
+      c.measure.part = .two ∧ c.timeline.PartTwoInForce c.today ∧ c.actToReview ∧
+        c.claimant.HasStanding ∧ c.ripe ∧ c.inTime ∧ (c.claimant.isProvider → c.noticeGiven)
+  | .criminalCase =>
+      c.measure.part = .one ∧ c.timeline.PartOneInForce c.today ∧ c.evidenceUsedAgainstClaimant
 
 /-- A claim for a declaration wins if the court can hear it and finds an inconsistency. -/
 def Case.DeclarationWins (c : Case) (f : Findings) : Prop :=

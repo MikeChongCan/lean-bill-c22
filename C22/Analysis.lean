@@ -3,7 +3,7 @@ import C22.Challenge
 /-!
 # Results
 
-What follows from the text and the tests, and what does not.
+What follows from the text, the tests and the premises, and what does not.
 -/
 
 namespace C22
@@ -13,188 +13,178 @@ namespace C22
 /-- Royal assent on day 0, and no cabinet order for Part 2. -/
 def assentOnly : Timeline := ⟨some 0, none⟩
 
-/-- 180 days after royal assent, Part 1 is in force. -/
-theorem partOne_at_180 : assentOnly.PartOneInForce 180 := ⟨0, rfl, by decide⟩
+/-- A provider that no regulation or order covers. -/
+def uncovered : ProviderStatus := ⟨True, none, none, False, False, False⟩
 
-/-- Without a cabinet order, no provider has to store metadata, on any day. -/
-theorem no_retention_without_cabinet_order (t : Timeline) (h : t.partTwoOrder = none)
-    (today : Day) (i : Instruments) : ¬ MustRetain t today i := by
-  rintro ⟨⟨_, d, hd, _⟩, _⟩
+/-- Without a cabinet order for Part 2, no provider has to store metadata, on any day. -/
+theorem no_retention_without_cabinet_order (t : Timeline) (h : t.partTwoStart = none)
+    (today : Day) (p : ProviderStatus) : ¬ MustRetain t today p := by
+  rintro ⟨⟨_, d, _, hd, _⟩, _⟩
   simp [h] at hd
 
 /-- Even with Part 2 in force, no provider has to store metadata before there is a regulation or a
 ministerial order. -/
-theorem no_retention_without_instrument (t : Timeline) (today : Day) (i : Instruments)
-    (hr : i.regulation = none) (ho : i.order = none) : ¬ MustRetain t today i := by
-  rintro ⟨_, ⟨_, r, h, _⟩ | ⟨o, h, _⟩⟩
+theorem no_retention_without_instrument (t : Timeline) (today : Day) (p : ProviderStatus)
+    (hr : p.regulation = none) (ho : p.order = none) : ¬ MustRetain t today p := by
+  rintro ⟨_, _, ⟨_, _, _, r, h, _⟩ | ⟨o, h, _⟩⟩
   · simp [hr] at h
   · simp [ho] at h
 
 /-- So "in 180 days, providers must start storing metadata" does not follow from the bill. -/
 theorem post_claim_does_not_follow :
-    ¬ ∀ (t : Timeline) (i : Instruments), t.PartOneInForce 180 → MustRetain t 180 i := by
-  intro h
-  exact no_retention_without_cabinet_order assentOnly rfl 180 ⟨True, none, none⟩
-    (h assentOnly _ partOne_at_180)
+    ¬ ∀ (t : Timeline) (p : ProviderStatus), t.PartOneInForce 180 → MustRetain t 180 p := fun h =>
+  no_retention_without_cabinet_order assentOnly rfl 180 uncovered
+    (h assentOnly uncovered ⟨0, rfl, by decide⟩)
 
-/-! ## 2. The limits in the text -/
+/-- But storage by day 180 is possible, if cabinet starts Part 2 and makes a regulation in time. -/
+theorem retention_by_day_180_is_possible :
+    ∃ (t : Timeline) (p : ProviderStatus), MustRetain t 180 p :=
+  ⟨⟨some 0, some 100⟩,
+    ⟨True, some ⟨⟨6, True, false, false, false⟩, 150, True, True⟩, none, False, False, False⟩,
+    ⟨0, 100, rfl, rfl, by decide, by decide⟩, id,
+    .inl ⟨trivial, id, id, _, rfl,
+      ⟨⟨by decide, trivial, rfl, rfl, rfl⟩, trivial, trivial⟩, by decide⟩⟩
 
-/-- A valid regulation can never ask for more than six months. -/
-theorem regulation_at_most_six_months (r : Regulation) (h : r.MeetsAct) : r.rule.months ≤ 6 :=
-  h.1.1
+/-- An order stops applying after its last day. -/
+theorem expired_order_requires_nothing (p : ProviderStatus) (o : MinisterialOrder) (today : Day)
+    (h : p.order = some o) (expired : o.validUntil < today) : ¬ p.RetainByOrder today := by
+  rintro ⟨o', h', _, _, hu, _⟩
+  rw [h] at h'
+  cases h'
+  exact absurd hu (Nat.not_le_of_lt expired)
 
-/-- A valid ministerial order can never ask for more than six months. -/
-theorem order_at_most_six_months (o : MinisterialOrder) (h : o.MeetsAct) : o.rule.months ≤ 6 :=
-  h.1.1
+/-! ## 2. Who must justify what -/
 
-/-- The Act's express conditions do not guarantee a proportionate regulation. A regulation can meet
-all of them and still be disproportionate. (The government says that cabinet must consider this
-anyway. That duty is not in the text of section 5.) -/
-theorem act_allows_disproportionate_regulation :
-    ∃ r : Regulation, r.MeetsAct ∧ ¬ r.necessaryAndProportionate :=
-  ⟨⟨⟨6, false, false, false⟩, True, False⟩, ⟨⟨by decide, rfl, rfl, rfl⟩, trivial⟩, id⟩
+/-- Four of the seven modelled measures take or store personal information with no judge in advance.
+If a court finds that one of them is a search, the government must show that it is reasonable. -/
+theorem government_must_justify_iff (m : Measure) :
+    (∃ s, m.safeguards = some s ∧ s.burden .reasonableness = .government) ↔
+      m = .confirmationDemand ∨ m = .csisDemand ∨ m = .urgentSeizure ∨ m = .metadataRetention := by
+  cases m <;> simp [Measure.safeguards, Safeguards.burden]
 
-/-! ## 3. Where the government must justify itself -/
+/-! ## 3. What each dispute turns on -/
 
-/-- None of the three data powers meets the full *Hunter* default standard. -/
-theorem no_measure_meets_hunter_default (m : Measure) (s : Safeguards)
-    (h : m.safeguards = some s) : ¬ s.MeetsHunterDefault := by
-  cases m <;> simp [Measure.safeguards] at h <;> subst h <;>
-    simp [Safeguards.MeetsHunterDefault]
+/-- **Retention.** If retention is within federal power and does not limit expression, the result
+turns exactly on section 8 and section 1. -/
+theorem retention_turns_on_section_eight (f : Findings)
+    (power : f.withinFederalPowers .metadataRetention)
+    (noExpression : ¬ f.limitsExpression .metadataRetention) :
+    f.Inconsistent .metadataRetention ↔
+      f.privacyExpectation .metadataRetention ∧ f.stateIntrusion .metadataRetention ∧
+        ¬ (f.authorizedByLaw .metadataRetention ∧ f.lawReasonable .metadataRetention) ∧
+        ¬ (f.oakes .searchAndSeizure .metadataRetention).Justified := by
+  constructor
+  · rintro (h | ⟨r, hi, hj⟩)
+    · exact absurd power h
+    · cases r with
+      | expression => exact absurd hi noExpression
+      | searchAndSeizure => exact ⟨hi.1, hi.2.1, hi.2.2, hj⟩
+  · rintro ⟨hp, hs, hl, hj⟩
+    exact .inr ⟨.searchAndSeizure, ⟨hp, hs, hl⟩, hj⟩
 
-/-- Exactly two powers have no judge in advance: the confirmation demand and retention. **If** a
-court finds that they are searches, the government must rebut a presumption. -/
-theorem presumed_unreasonable_iff (m : Measure) :
-    (∃ s, m.safeguards = some s ∧ s.PresumedUnreasonable) ↔
-      m = .confirmationDemand ∨ m = .metadataRetention := by
-  cases m <;> simp [Measure.safeguards, Safeguards.PresumedUnreasonable]
-
-/-! ## 4. How each side wins -/
-
-/-- **Challenger, section 8.** Four findings together make retention invalid. -/
-theorem retention_invalid_if (f : Findings)
-    (privacy : f.privacyExpectation .metadataRetention)
-    (seizure : f.stateIntrusion .metadataRetention)
-    (unreasonable : ¬ f.lawReasonable .metadataRetention)
-    (notSaved : ¬ (f.oakes .searchAndSeizure .metadataRetention).Justified) :
-    f.Inconsistent .metadataRetention :=
-  .inr ⟨.searchAndSeizure, ⟨privacy, seizure, unreasonable⟩, notSaved⟩
-
-/-- One failed step is enough to fail *Oakes*. Minimal impairment is the usual battleground. -/
-theorem not_justified_of_not_minimal (o : Oakes) (h : ¬ o.minimalImpairment) : ¬ o.Justified :=
-  fun j => h j.2.2.2.1
-
-/-- **Challenger, section 2(b).** The government concedes that secrecy engages expression. So the
-secrecy rule stands or falls on section 1 and on federal power. -/
-theorem secrecy_turns_on_section_one (f : Findings) (law : f.RespectsSettledLaw)
-    (power : f.withinFederalPowers .orderSecrecy)
-    (noSearch : ¬ f.stateIntrusion .orderSecrecy) :
+/-- **Secrecy.** Under the premises, and if secrecy is within federal power, the result turns
+exactly on section 1. The model leaves out the link between secrecy and section 8 notice
+(*R. v. Tse*, 2012 SCC 16) and the open court principle. -/
+theorem secrecy_turns_on_section_one (f : Findings) (law : f.Premises)
+    (power : f.withinFederalPowers .orderSecrecy) :
     f.Inconsistent .orderSecrecy ↔ ¬ (f.oakes .expression .orderSecrecy).Justified := by
   constructor
   · rintro (h | ⟨r, hi, hj⟩)
     · exact absurd power h
     · cases r with
       | expression => exact hj
-      | searchAndSeizure => exact absurd hi.2.1 noSearch
-  · exact fun h => .inr ⟨.expression, law.secrecyEngagesExpression, h⟩
+      | searchAndSeizure => exact absurd rfl (law.searchNeedsInformation _ hi.2.1)
+  · exact fun h => .inr ⟨.expression, law.secrecyLimitsExpression, h⟩
 
-/-- **Government.** Retention survives if it is within federal power, does not limit expression, and
-*any one* of the three section 8 elements fails. -/
-theorem retention_valid_if (f : Findings)
-    (power : f.withinFederalPowers .metadataRetention)
-    (noExpression : ¬ f.limitsExpression .metadataRetention)
-    (defence : ¬ f.privacyExpectation .metadataRetention ∨
-      ¬ f.stateIntrusion .metadataRetention ∨ f.lawReasonable .metadataRetention) :
-    ¬ f.Inconsistent .metadataRetention := by
-  rintro (h | ⟨r, hi, _⟩)
-  · exact h power
-  · cases r with
-    | expression => exact noExpression hi
-    | searchAndSeizure =>
-      obtain ⟨hp, hs, hl⟩ := hi
-      rcases defence with h | h | h
-      · exact h hp
-      · exact h hs
-      · exact hl h
+/-! ## 4. "Is it legal?" The premises do not decide it
 
-/-! ## 5. "Is it legal?" The model does not decide it -/
+These results are about this model. They show that its premises are too weak to give an answer.
+They do not prove that Canadian law as a whole gives no answer, and they say nothing about which
+outcome is more likely. -/
 
-/-- Every section 1 step succeeds. -/
 def allJustified : Oakes := ⟨True, True, True, True, True⟩
 
 /-- Section 1 fails at minimal impairment. -/
 def notMinimal : Oakes := ⟨True, True, True, False, True⟩
 
-/-- A court that accepts the government's case. -/
+/-- A court that accepts the government's case: storage by a company is not a search by the state,
+and the other powers are reasonable. -/
 def governmentWins : Findings where
   withinFederalPowers _ := True
   privacyExpectation _ := True
-  stateIntrusion _ := True
+  stateIntrusion m := m ≠ .metadataRetention ∧ m.safeguards ≠ none
+  authorizedByLaw _ := True
   lawReasonable _ := True
   limitsExpression m := m = .orderSecrecy
   oakes _ _ := allJustified
 
-/-- A court that accepts the challenge to retention only. -/
+/-- A court that agrees on everything else, but finds that retention is an unreasonable seizure that
+section 1 does not save. -/
 def retentionFalls : Findings :=
   { governmentWins with
+    stateIntrusion := fun m => m.safeguards ≠ none
     lawReasonable := fun m => m ≠ .metadataRetention
     oakes := fun r m =>
       if r = .searchAndSeizure ∧ m = .metadataRetention then notMinimal else allJustified }
 
-theorem governmentWins_settled : governmentWins.RespectsSettledLaw :=
-  ⟨trivial, trivial, rfl⟩
+theorem governmentWins_premises : governmentWins.Premises where
+  spencer := by rintro m (rfl | rfl) <;> simp [governmentWins, Measure.safeguards]
+  searchNeedsInformation _ h := h.2
+  secrecyLimitsExpression := rfl
+  criminalProcedure _ _ := trivial
 
-theorem retentionFalls_settled : retentionFalls.RespectsSettledLaw :=
-  ⟨trivial, trivial, rfl⟩
+theorem retentionFalls_premises : retentionFalls.Premises where
+  spencer := by
+    rintro m (rfl | rfl) <;> simp [retentionFalls, governmentWins, Measure.safeguards]
+  searchNeedsInformation _ h := h
+  secrecyLimitsExpression := rfl
+  criminalProcedure _ _ := trivial
 
 theorem allJustified_justified : allJustified.Justified :=
   ⟨trivial, trivial, trivial, trivial, trivial⟩
 
-theorem governmentWins_valid (m : Measure) : ¬ governmentWins.Inconsistent m := by
+theorem governmentWins_upholds_all (m : Measure) : ¬ governmentWins.Inconsistent m := by
   rintro (h | ⟨_, _, hj⟩)
   · exact h trivial
   · exact hj allJustified_justified
 
-theorem retentionFalls_invalid : retentionFalls.Inconsistent .metadataRetention := by
-  refine retention_invalid_if _ trivial trivial (fun h => h rfl) ?_
-  exact not_justified_of_not_minimal _ (by simp [retentionFalls, notMinimal])
+theorem retentionFalls_only_retention (m : Measure) :
+    retentionFalls.Inconsistent m ↔ m = .metadataRetention := by
+  constructor
+  · rintro (h | ⟨r, _, hj⟩)
+    · exact absurd trivial h
+    · by_cases hm : m = .metadataRetention
+      · exact hm
+      · exact absurd (by simpa [retentionFalls, hm] using allJustified_justified) hj
+  · rintro rfl
+    refine .inr ⟨.searchAndSeizure,
+      ⟨trivial, by simp [retentionFalls, Measure.safeguards], fun h => h.2 rfl⟩, ?_⟩
+    simp [retentionFalls, notMinimal, Oakes.Justified]
 
-/-- **Main result.** The points treated as settled fit both outcomes: a court can uphold every
-measure, or strike down retention. So the answer needs a real court, with evidence. -/
-theorem legality_is_open :
-    (∃ f : Findings, f.RespectsSettledLaw ∧ ∀ m, ¬ f.Inconsistent m) ∧
-      ∃ f : Findings, f.RespectsSettledLaw ∧ f.Inconsistent .metadataRetention :=
-  ⟨⟨_, governmentWins_settled, governmentWins_valid⟩,
-    ⟨_, retentionFalls_settled, retentionFalls_invalid⟩⟩
+/-- **The premises fit both outcomes:** every measure survives, or only retention falls. So the
+answer depends on findings that a court must make. -/
+theorem premises_do_not_decide :
+    (∃ f : Findings, f.Premises ∧ ∀ m, ¬ f.Inconsistent m) ∧
+      ∃ f : Findings, f.Premises ∧ ∀ m, f.Inconsistent m ↔ m = .metadataRetention :=
+  ⟨⟨_, governmentWins_premises, governmentWins_upholds_all⟩,
+    ⟨_, retentionFalls_premises, retentionFalls_only_retention⟩⟩
 
-/-- Retention can fall while every other measure survives ("to the extent of the inconsistency"). -/
-theorem retention_can_fall_alone (m : Measure) (h : m ≠ .metadataRetention) :
-    ¬ retentionFalls.Inconsistent m := by
-  rintro (hp | ⟨_, _, hj⟩)
-  · exact hp trivial
-  · exact hj (by simpa [retentionFalls, h] using allJustified_justified)
-
-/-! ## 6. "Can we sue?" -/
+/-! ## 5. "Can we sue?" -/
 
 /-- Before royal assent there is no law to strike down, so no claim for a declaration. -/
-theorem no_declaration_before_assent (c : Case) (h : c.timeline.royalAssent = none) :
-    ¬ c.CanBeHeard .declaration := by
-  rintro ⟨⟨_, ha, _⟩, _⟩
-  simp [h] at ha
+theorem no_declaration_before_assent (c : Case) (h : ¬ c.timeline.Enacted c.today) :
+    ¬ c.CanBeHeard .declaration := fun hc => h hc.1
 
-/-- Cabinet can refer the question at any time, also before royal assent. -/
-theorem reference_any_time (c : Case) (h : c.cabinetRefers) : c.CanBeHeard .federalReference := h
+/-- Federal Court review under Part 2 does not reach the Part 1 police and CSIS powers. -/
+theorem part_one_not_in_federal_court_review (c : Case) (h : c.measure.part = .one) :
+    ¬ c.CanBeHeard .federalCourtReview := by
+  rintro ⟨h', _⟩
+  simp [h] at h'
 
-/-- After royal assent, a group that nobody has ordered to do anything can still sue, if the court
-grants public interest standing and finds that the case is not too early. -/
-theorem group_can_sue_after_assent (c : Case) (enacted : c.timeline.Enacted c.today)
-    (standing : c.claimant.courtGrantsPublicInterest) (ripe : c.ripe) :
-    c.CanBeHeard .declaration :=
-  ⟨enacted, .inr standing, ripe⟩
-
-/-- **The whole path to a win against retention.** Every hypothesis is something that the challenger
-must get from the court. -/
-theorem path_to_win (c : Case) (f : Findings)
+/-- **One path to a win against retention.** It is sufficient, not necessary: a challenger can also
+win on federal powers, on expression, or on another step of *Oakes*. The challenger must show
+standing, `privacy` and `seizure`. The government must defend reasonableness and section 1. -/
+theorem one_path_to_win (c : Case) (f : Findings)
     (target : c.measure = .metadataRetention)
     (enacted : c.timeline.Enacted c.today)
     (standing : c.claimant.HasStanding)
@@ -206,7 +196,7 @@ theorem path_to_win (c : Case) (f : Findings)
     c.DeclarationWins f := by
   refine ⟨⟨enacted, standing, ripe⟩, ?_⟩
   rw [target]
-  exact retention_invalid_if f privacy seizure unreasonable
-    (not_justified_of_not_minimal _ notMinimal)
+  exact .inr ⟨.searchAndSeizure, ⟨privacy, seizure, fun h => unreasonable h.2⟩,
+    fun j => notMinimal j.2.2.2.1⟩
 
 end C22

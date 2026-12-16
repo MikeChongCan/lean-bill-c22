@@ -19,7 +19,7 @@ abbrev Day := Nat
 structure Timeline where
   royalAssent : Option Day
   /-- The day that cabinet fixes for Part 2 by order (clause 47). -/
-  partTwoOrder : Option Day
+  partTwoStart : Option Day
 
 /-- The bill is enacted once it has royal assent. -/
 def Timeline.Enacted (t : Timeline) (today : Day) : Prop :=
@@ -32,86 +32,135 @@ def Timeline.PartOneInForce (t : Timeline) (today : Day) : Prop :=
 
 /-- Clause 47: Part 2 starts on a day fixed by order of the Governor in Council. -/
 def Timeline.PartTwoInForce (t : Timeline) (today : Day) : Prop :=
-  t.Enacted today ∧ ∃ d, t.partTwoOrder = some d ∧ d ≤ today
+  ∃ a d, t.royalAssent = some a ∧ t.partTwoStart = some d ∧ a ≤ d ∧ d ≤ today
 
-/-! ## Metadata retention (SAAIA sections 5 and 7) -/
+/-! ## Metadata retention (SAAIA sections 5 to 12) -/
 
 /-- A rule that tells a provider to keep a category of metadata. -/
 structure RetentionRule where
   months : Nat
+  /-- SAAIA 5(2)(d): the period is reasonable. -/
+  reasonablePeriod : Prop
   revealsContent : Bool
   revealsBrowsingHistory : Bool
   revealsSocialMediaActivity : Bool
 
-/-- SAAIA 5(2)(d): six months at most. SAAIA 5(4): three kinds of data are excluded. -/
+/-- SAAIA 5(2)(d): a reasonable period, six months at most. SAAIA 5(4): three kinds of data are
+excluded. -/
 def RetentionRule.WithinAct (r : RetentionRule) : Prop :=
-  r.months ≤ 6 ∧ r.revealsContent = false ∧
+  r.months ≤ 6 ∧ r.reasonablePeriod ∧ r.revealsContent = false ∧
     r.revealsBrowsingHistory = false ∧ r.revealsSocialMediaActivity = false
 
-/-- A cabinet regulation under SAAIA 5(2)(d). -/
+/-- A cabinet regulation that requires retention, under SAAIA 5(2)(d). -/
 structure Regulation where
   rule : RetentionRule
-  /-- SAAIA 5(4.1): cabinet is satisfied that the category is essential. -/
+  inForceFrom : Day
+  /-- SAAIA 5(3): cabinet took the listed factors into account. -/
+  factorsConsidered : Prop
+  /-- SAAIA 5(4.1): cabinet is satisfied that the category and all its elements are essential. -/
   categoryEssential : Prop
-  /-- Whether the regulation is in fact necessary and proportionate. The Act does not state this
-  as a condition: the House rejected Senate amendment 4(b)(ii). -/
-  necessaryAndProportionate : Prop
 
-/-- The conditions that the Act expressly puts on a retention regulation. -/
+/-- The express conditions on a retention regulation. The final text has no express "necessary and
+proportionate" condition here: the House rejected Senate amendments 4(b)(ii) to (vi). It said that
+cabinet must consider this in any case. -/
 def Regulation.MeetsAct (r : Regulation) : Prop :=
-  r.rule.WithinAct ∧ r.categoryEssential
+  r.rule.WithinAct ∧ r.factorsConsidered ∧ r.categoryEssential
 
-/-- A ministerial order under SAAIA 7(1). -/
+/-- A ministerial order that requires retention, under SAAIA 7(1). -/
 structure MinisterialOrder where
   rule : RetentionRule
-  /-- SAAIA 7(1): two years at most. -/
-  validMonths : Nat
-  /-- SAAIA 7(2): approval by the Intelligence Commissioner. -/
+  validFrom : Day
+  /-- The last day of the period that the order specifies. -/
+  validUntil : Day
+  revokedOn : Option Day
+  /-- SAAIA 7(1.1) to (1.3): the Minister weighed the public interest in disclosure. -/
+  disclosureWeighed : Prop
+  /-- SAAIA 7(2): written approval by the Intelligence Commissioner. -/
   commissionerApproved : Prop
+  /-- SAAIA 7(3): the Minister took the listed factors into account and is satisfied that the order
+  as a whole is necessary and proportional. -/
+  ministerSatisfiedProportional : Prop
   /-- SAAIA 8: the provider could make representations. -/
   providerHeard : Prop
-  /-- SAAIA 7(3), as amended in December 2026: the Minister is satisfied that the order as a whole
-  is necessary and proportional. -/
-  ministerSatisfiedProportional : Prop
+  /-- SAAIA 8.1: the provider asked for the advisory committee. -/
+  committeeRequested : Prop
+  committeeConsulted : Prop
 
-/-- The conditions that the Act expressly puts on an order that contains a retention rule. -/
+/-- The express conditions on an order that requires retention. Two years is 731 days at most. -/
 def MinisterialOrder.MeetsAct (o : MinisterialOrder) : Prop :=
-  o.rule.WithinAct ∧ o.validMonths ≤ 24 ∧ o.commissionerApproved ∧
-    o.providerHeard ∧ o.ministerSatisfiedProportional
+  o.rule.WithinAct ∧ o.validUntil ≤ o.validFrom + 731 ∧ o.disclosureWeighed ∧
+    o.commissionerApproved ∧ o.ministerSatisfiedProportional ∧ o.providerHeard ∧
+    (o.committeeRequested → o.committeeConsulted)
 
-/-- What the government has done so far about one provider. -/
-structure Instruments where
-  /-- Whether the provider's class is in the schedule of core providers. -/
+/-- SAAIA 10: the order applies on this day. -/
+def MinisterialOrder.ActiveOn (o : MinisterialOrder) (today : Day) : Prop :=
+  o.validFrom ≤ today ∧ today ≤ o.validUntil ∧ ∀ d, o.revokedOn = some d → today < d
+
+/-- The legal position of one provider on one day. -/
+structure ProviderStatus where
+  /-- The provider's class is in the schedule of core providers. -/
   isCoreProvider : Prop
   regulation : Option Regulation
   order : Option MinisterialOrder
+  /-- SAAIA 6(1) and 6(3): an exemption applies, or an application for one is pending. This lifts
+  duties under a regulation, not under an order. -/
+  exemptOrPending : Prop
+  /-- SAAIA 12: an inconsistent order prevails over the regulation. -/
+  regulationDisplaced : Prop
+  /-- SAAIA 5(5) and 7(5): to comply, the provider would have to introduce a systemic
+  vulnerability, or could not fix one. -/
+  needsSystemicVulnerability : Prop
 
-/-- A provider must keep metadata only if Part 2 is in force **and** a regulation covers it as a
-core provider, or a ministerial order names it. -/
-def MustRetain (t : Timeline) (today : Day) (i : Instruments) : Prop :=
-  t.PartTwoInForce today ∧
-    ((i.isCoreProvider ∧ ∃ r, i.regulation = some r ∧ r.MeetsAct) ∨
-      ∃ o, i.order = some o ∧ o.MeetsAct)
+/-- A regulation requires this provider to keep metadata today. -/
+def ProviderStatus.RetainByRegulation (p : ProviderStatus) (today : Day) : Prop :=
+  p.isCoreProvider ∧ ¬ p.exemptOrPending ∧ ¬ p.regulationDisplaced ∧
+    ∃ r, p.regulation = some r ∧ r.MeetsAct ∧ r.inForceFrom ≤ today
+
+/-- A ministerial order requires this provider to keep metadata today. -/
+def ProviderStatus.RetainByOrder (p : ProviderStatus) (today : Day) : Prop :=
+  ∃ o, p.order = some o ∧ o.MeetsAct ∧ o.ActiveOn today
+
+/-- A provider must keep metadata only if Part 2 is in force, no systemic vulnerability is needed,
+and a regulation or an order requires it. -/
+def MustRetain (t : Timeline) (today : Day) (p : ProviderStatus) : Prop :=
+  t.PartTwoInForce today ∧ ¬ p.needsSystemicVulnerability ∧
+    (p.RetainByRegulation today ∨ p.RetainByOrder today)
 
 /-! ## The powers that a court could be asked to review -/
 
-/-- The five measures in this model. The bill contains more. -/
+/-- The seven measures in this model. The bill contains more. -/
 inductive Measure
-  /-- *Criminal Code* 487.0121: confirm that a person is a client. -/
+  /-- *Criminal Code* 487.0121: police demand that a telecom confirms a client. -/
   | confirmationDemand
-  /-- *Criminal Code* 487.0142: produce subscriber information. -/
+  /-- *CSIS Act* 20.22: the same kind of demand, made by CSIS. -/
+  | csisDemand
+  /-- *Criminal Code* 487.0142: a judge orders production of subscriber information. In this model:
+  information that links a person to online activity, as in *Spencer*. -/
   | subscriberOrder
+  /-- *Criminal Code* 487.11(b): police seize that information without an order, when the conditions
+  for an order exist but urgency makes it impracticable to get one. -/
+  | urgentSeizure
   /-- SAAIA 5(2)(d) and 7(1): keep metadata for up to six months. -/
   | metadataRetention
   /-- SAAIA 5(2)(a), (b) and 7(1): build access capabilities. -/
   | accessCapability
-  /-- SAAIA 14: do not disclose an order. -/
+  /-- SAAIA 14: do not disclose an order and related information. -/
   | orderSecrecy
   deriving DecidableEq, Repr
 
-/-- The suspicion about a specific person or offence that the text asks for. -/
+inductive BillPart
+  | one
+  | two
+  deriving DecidableEq, Repr
+
+/-- The Part of the bill that contains the measure. -/
+def Measure.part : Measure → BillPart
+  | .confirmationDemand | .csisDemand | .subscriberOrder | .urgentSeizure => .one
+  | .metadataRetention | .accessCapability | .orderSecrecy => .two
+
+/-- The test about a specific person or offence that the text expressly asks for. -/
 inductive Threshold
-  | noSuspicion
+  | noExpressSuspicion
   | reasonableSuspicion
   | reasonableBelief
   deriving DecidableEq, Repr
@@ -132,11 +181,14 @@ structure Safeguards where
 `none` means that the measure does not do that by itself.
 
 Retention has no person-by-person approval. The Intelligence Commissioner approves a ministerial
-order as a whole, and does not approve a regulation. -/
+order as a whole, and does not approve a regulation. A provider can ask a judge to cancel a
+confirmation demand, but only after it was made. -/
 def Measure.safeguards : Measure → Option Safeguards
   | .confirmationDemand => some ⟨.noPriorApproval, .reasonableSuspicion⟩
+  | .csisDemand => some ⟨.noPriorApproval, .noExpressSuspicion⟩
   | .subscriberOrder => some ⟨.judge, .reasonableSuspicion⟩
-  | .metadataRetention => some ⟨.noPriorApproval, .noSuspicion⟩
+  | .urgentSeizure => some ⟨.noPriorApproval, .reasonableSuspicion⟩
+  | .metadataRetention => some ⟨.noPriorApproval, .noExpressSuspicion⟩
   | .accessCapability => none
   | .orderSecrecy => none
 
