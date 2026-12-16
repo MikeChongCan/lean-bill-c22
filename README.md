@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.zh.md)
 
-A short, sourced brief on Canada's Bill C-22, the *Lawful Access Act, 2026*. It starts from two X posts and checks them against the records of Parliament.
+A short, sourced brief on Canada's Bill C-22, the *Lawful Access Act, 2026*. It starts from two X posts and checks them against the records of Parliament. It also has a [Lean 4 model](#the-lean-model) of the bill and of the constitutional tests that a court would apply.
 
 **Status on 2026-12-16:** passed by both chambers, [awaiting royal assent](https://www.parl.ca/legisinfo/en/bill/45-1/c-22). It is not law yet.
 
@@ -65,6 +65,59 @@ A short, sourced brief on Canada's Bill C-22, the *Lawful Access Act, 2026*. It 
 | *Each obligation* must be necessary and proportionate | Replaced. A ministerial *order as a whole* must meet the test. Regulations get no such explicit test. |
 | Yearly report on subscriber-information orders | Rejected |
 
+## Is it legal? Can it be challenged?
+
+**Is it constitutional?** No court has decided. A law counts as valid until a court says otherwise. The settled cases do not give a clear answer, and the Lean model shows this: it contains one consistent outcome where every measure survives, and one where metadata retention is struck down.
+
+**Can it be challenged in court?** Yes, after royal assent. Section 52(1) of the *Constitution Act, 1982* says that a law that is inconsistent with the Constitution has no force or effect, to the extent of the inconsistency.
+
+### Which parts are most exposed
+
+| Measure | Main argument against it | Main argument for it | Our view of the risk |
+| --- | --- | --- | --- |
+| Metadata retention | Section 8 of the *Charter*: it stores data about everyone, without suspicion and without a judge. In *Bykovets* (2024), the Supreme Court protected even an IP address. | A company stores the data, not the state. Police still need a separate legal power to get it. | Highest |
+| Secrecy of orders | Section 2(b): it limits expression. The government's [Charter Statement](https://www.justice.gc.ca/eng/csj-sjc/pl/charter-charte/c22_2.html) accepts that it engages this right. | Section 1: it protects police methods, and the Minister can permit disclosure. | Medium |
+| Confirmation-of-service demand | Section 8: no judge approves it first. | It gives one basic fact, needs reasonable suspicion, and the provider can ask a judge to cancel it. | Medium |
+| Subscriber-information order | Section 8: suspicion is a lower test than the usual "reasonable grounds to believe". | A judge approves it, and courts have accepted the suspicion test for some searches. | Lower |
+
+The government's Charter Statement from April 2026 does not mention metadata or retention at all.
+
+### Who can sue, and when
+
+- **Now:** nobody can ask a court to strike the bill down, because it is not law yet. Only cabinet can ask the Supreme Court about it, through a reference.
+- **After royal assent:** a person or company whose rights are affected can sue. A public interest group can also sue if the court grants it standing. The defendant is the Attorney General of Canada.
+- **The main obstacle is timing.** Retention has no regulation and no order yet, so the government can argue that a case is too early. The case gets stronger when a regulation or order exists.
+- **Providers:** they can ask the Federal Court to review an order, but must give the Minister 15 days' notice (section 17 of the new Act).
+- **Parliament's answer:** the bill does not use the notwithstanding clause (section 33). Parliament could use it later to keep a law working despite sections 2 or 8, for five years at a time.
+
+No lawsuit was found as of December 16, 2026. OpenMedia told [BetaKit](https://betakit.com/civil-liberties-advocates-say-canada-is-making-generational-mistake-as-bill-c-22-moves-to-become-law/) that it will "look to support a court challenge".
+
+## The Lean model
+
+[Lean](https://lean-lang.org) checks that each conclusion follows from its assumptions. It cannot check that the assumptions are true, and it cannot predict a judge. So the model keeps three things apart: the text of the bill, the legal tests, and the findings that only a court can make.
+
+| File | Content |
+| --- | --- |
+| [`C22/Bill.lean`](C22/Bill.lean) | Start dates, retention limits and safeguards, by clause |
+| [`C22/Constitution.lean`](C22/Constitution.lean) | *Charter* sections 1, 2(b) and 8, federal powers, section 52(1) |
+| [`C22/Challenge.lean`](C22/Challenge.lean) | Who can sue, by which route, and when |
+| [`C22/Analysis.lean`](C22/Analysis.lean) | The theorems |
+| [`C22/Audit.lean`](C22/Audit.lean) | Fails the build if a main theorem uses `sorry` or a custom axiom |
+
+| Theorem | Meaning |
+| --- | --- |
+| `post_claim_does_not_follow` | "In 180 days, providers must start storing" does not follow from the bill. |
+| `act_allows_disproportionate_regulation` | A regulation can meet every express condition in the Act and still be disproportionate. |
+| `presumed_unreasonable_iff` | In this model, only retention and the confirmation demand have no judge in advance. If a court finds that they are searches, the government must justify them. |
+| `legality_is_open` | The settled points fit both outcomes: all measures survive, or retention falls. |
+| `retention_can_fall_alone` | Retention can fall while the other measures stay. |
+| `no_declaration_before_assent` | No claim to strike down the bill before royal assent. |
+| `path_to_win` | The full list of what a challenger must prove against retention. |
+
+To check it, install [elan](https://github.com/leanprover/elan) and run `lake build`.
+
+The model leaves out section 7 of the *Charter*, the CSIS powers, foreign requests, inspections and most of Part 1.
+
 ## The two sides
 
 **Supporters** say that investigations stall when providers cannot answer a court order or when the data is already gone. They also say that Part 2 gives no new access by itself.
@@ -91,6 +144,10 @@ A short, sourced brief on Canada's Bill C-22, the *Lawful Access Act, 2026*. It 
 - [Senate Journals, December 14](https://sencanada.ca/en/content/sen/chamber/451/journals/114jr_2026-12-14-e), with the House's reply
 - [Senate Debates, December 14](https://sencanada.ca/en/content/sen/chamber/451/debates/114db_2026-12-14-e)
 - [Ceiba Law: what the bill means for technology companies](https://ceiba.law/insights/bill-c-22-senate-committee-amendments-tech-industry)
+- [Charterpedia: section 8](https://www.justice.gc.ca/eng/csj-sjc/rfc-dlc/ccrf-ccdl/check/art8.html), [section 1](https://www.justice.gc.ca/eng/csj-sjc/rfc-dlc/ccrf-ccdl/check/art1.html), [section 33](https://www.justice.gc.ca/eng/csj-sjc/rfc-dlc/ccrf-ccdl/check/art33.html) and [section 52(1)](https://www.justice.gc.ca/eng/csj-sjc/rfc-dlc/ccrf-ccdl/check/art521.html), Justice Canada
+- [*R. v. Bykovets*, 2024 SCC 6, case in brief](https://www.scc-csc.ca/judgments-jugements/cb/2024/40269/)
+- [*Council of Canadians with Disabilities*, 2022 SCC 27](https://www.canlii.org/en/ca/scc/doc/2022/2022scc27/2022scc27.html), on public interest standing
+- [*Reference re Same-Sex Marriage*, 2004 SCC 79](https://www.canlii.org/en/ca/scc/doc/2004/2004scc79/2004scc79.html), on a draft law
 
 ## Images from the post
 
@@ -103,4 +160,4 @@ The images are © Build Canada and are kept here for reference. They are stored 
 <img src="assets/build-canada/4.jpg" width="24%" alt="Build Canada: quotes from Windscribe, Signal and Meta">
 </p>
 
-This is a summary, not legal advice.
+This is a summary and a simplified model, not legal advice. Talk to a constitutional lawyer before you act on it.
