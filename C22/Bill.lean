@@ -59,6 +59,9 @@ structure Regulation where
   factorsConsidered : Prop
   /-- SAAIA 5(4.1): cabinet is satisfied that the category and all its elements are essential. -/
   categoryEssential : Prop
+  /-- SAAIA 5(5): to obey this rule, the provider would have to introduce a systemic vulnerability, or
+  could not fix one. Then it does not have to obey it. -/
+  needsSystemicVulnerability : Prop
 
 /-- The express conditions on a retention regulation. The final text has no express "necessary and
 proportionate" condition here: the House rejected Senate amendments 4(b)(ii) to (vi). It said that
@@ -73,8 +76,9 @@ structure MinisterialOrder where
   /-- The last day of the period that the order specifies. -/
   validUntil : Day
   revokedOn : Option Day
-  /-- SAAIA 7(1.1) to (1.3): the Minister weighed the public interest in disclosure. -/
-  disclosureWeighed : Prop
+  /-- SAAIA 7(1.1) to (1.3): the Minister weighed the public interest in disclosure and, if
+  disclosure is appropriate, the order says so. -/
+  disclosureHandled : Prop
   /-- SAAIA 7(2): written approval by the Intelligence Commissioner. -/
   commissionerApproved : Prop
   /-- SAAIA 7(3): the Minister took the listed factors into account and is satisfied that the order
@@ -84,13 +88,18 @@ structure MinisterialOrder where
   providerHeard : Prop
   /-- SAAIA 8.1: the provider asked for the advisory committee. -/
   committeeRequested : Prop
+  /-- The committee was consulted, and the Intelligence Commissioner received its material. -/
   committeeConsulted : Prop
+  /-- SAAIA 7(5): to obey this rule, the provider would have to introduce a systemic vulnerability, or
+  could not fix one. Then it does not have to obey it. -/
+  needsSystemicVulnerability : Prop
 
-/-- The express conditions on an order that requires retention. Two years is 731 days at most. -/
+/-- The express conditions on an order that requires retention. Two years is at most 731 days (with
+a leap day), and the model counts the first and the last day. -/
 def MinisterialOrder.MeetsAct (o : MinisterialOrder) : Prop :=
-  o.rule.WithinAct ∧ o.validUntil ≤ o.validFrom + 731 ∧ o.disclosureWeighed ∧
-    o.commissionerApproved ∧ o.ministerSatisfiedProportional ∧ o.providerHeard ∧
-    (o.committeeRequested → o.committeeConsulted)
+  o.rule.WithinAct ∧ o.validFrom ≤ o.validUntil ∧ o.validUntil < o.validFrom + 731 ∧
+    o.disclosureHandled ∧ o.commissionerApproved ∧ o.ministerSatisfiedProportional ∧
+    o.providerHeard ∧ (o.committeeRequested → o.committeeConsulted)
 
 /-- SAAIA 10: the order applies on this day. -/
 def MinisterialOrder.ActiveOn (o : MinisterialOrder) (today : Day) : Prop :=
@@ -102,28 +111,27 @@ structure ProviderStatus where
   isCoreProvider : Prop
   regulation : Option Regulation
   order : Option MinisterialOrder
-  /-- SAAIA 6(1) and 6(3): an exemption applies, or an application for one is pending. This lifts
-  duties under a regulation, not under an order. -/
-  exemptOrPending : Prop
+  /-- SAAIA 6(1), 6(3) and 6(5): an exemption applies, an application for one is pending, or the
+  Minister refused it but set a later day to comply. This lifts duties under a regulation, not
+  under an order. -/
+  exemptForNow : Prop
   /-- SAAIA 12: an inconsistent order prevails over the regulation. -/
   regulationDisplaced : Prop
-  /-- SAAIA 5(5) and 7(5): to comply, the provider would have to introduce a systemic
-  vulnerability, or could not fix one. -/
-  needsSystemicVulnerability : Prop
 
 /-- A regulation requires this provider to keep metadata today. -/
 def ProviderStatus.RetainByRegulation (p : ProviderStatus) (today : Day) : Prop :=
-  p.isCoreProvider ∧ ¬ p.exemptOrPending ∧ ¬ p.regulationDisplaced ∧
-    ∃ r, p.regulation = some r ∧ r.MeetsAct ∧ r.inForceFrom ≤ today
+  p.isCoreProvider ∧ ¬ p.exemptForNow ∧ ¬ p.regulationDisplaced ∧
+    ∃ r, p.regulation = some r ∧ r.MeetsAct ∧ r.inForceFrom ≤ today ∧
+      ¬ r.needsSystemicVulnerability
 
 /-- A ministerial order requires this provider to keep metadata today. -/
 def ProviderStatus.RetainByOrder (p : ProviderStatus) (today : Day) : Prop :=
-  ∃ o, p.order = some o ∧ o.MeetsAct ∧ o.ActiveOn today
+  ∃ o, p.order = some o ∧ o.MeetsAct ∧ o.ActiveOn today ∧ ¬ o.needsSystemicVulnerability
 
-/-- A provider must keep metadata only if Part 2 is in force, no systemic vulnerability is needed,
-and a regulation or an order requires it. -/
+/-- A provider must keep metadata only if Part 2 is in force and a regulation or an order requires
+it. -/
 def MustRetain (t : Timeline) (today : Day) (p : ProviderStatus) : Prop :=
-  t.PartTwoInForce today ∧ ¬ p.needsSystemicVulnerability ∧
+  t.PartTwoInForce today ∧
     (p.RetainByRegulation today ∨ p.RetainByOrder today)
 
 /-! ## The powers that a court could be asked to review -/

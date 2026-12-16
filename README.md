@@ -31,7 +31,7 @@ A short, sourced brief on Canada's Bill C-22, the *Lawful Access Act, 2026*. It 
 
 - Cabinet can make regulations that require "core providers" to build access capabilities and to keep categories of metadata for up to six months.
 - The Minister of Public Safety can put the same duties on any electronic service provider by order. An order lasts two years at most and needs the Intelligence Commissioner's approval.
-- A provider must not disclose an order, its content, or the Minister's invitation to comment on it, unless the Act, the order or the Minister permits it. This has no end date.
+- A provider must not disclose an order, its content, or the Minister's invitation to comment on it, unless the Act, the order, the Minister or the *Canada Evidence Act* permits it. This has no end date.
 - The usual maximum administrative penalty is $50,000 for an individual and $250,000 for any other person. Some breaches, such as disclosing an order, can instead be prosecuted: fines go up to $100,000 and $500,000, for each day.
 
 **Limits in Part 2**
@@ -89,8 +89,8 @@ This ranking is an opinion, not a Lean result. The government's Charter Statemen
 - **Now:** nobody can ask a court to strike the bill down, because it is not law yet. The federal cabinet can ask the Supreme Court for an opinion, and a provincial cabinet can ask its own court of appeal.
 - **After royal assent:** a person or company whose own rights are affected can sue the Attorney General of Canada, usually in a provincial superior court. A public interest group can also sue if the court grants it standing. A company cannot simply rely on the privacy rights of its customers.
 - **The main obstacle is timing.** Retention has no regulation and no order yet, so the government can argue that a case is too early. The case gets stronger when a regulation or order exists.
-- **After a regulation or order:** the Federal Court can review it. It can cancel one bad regulation or order while the law stays. The normal limit for a decision is 30 days, and a provider must also give the Minister 15 days' notice (section 17 of the new Act).
-- **In a criminal case:** an accused person can challenge the power that produced the evidence, and ask the court to exclude it.
+- **After a regulation or order:** the Federal Court can review it. It can cancel one bad regulation or order while the law stays. The normal limit for a decision is 30 days, and a provider must also give the Minister written notice, with a copy of the application, at least 15 days before it files (section 17 of the new Act).
+- **In a criminal case:** an accused person can challenge the power that produced the evidence. To have the evidence excluded, they must show a breach of their own rights.
 - **Parliament's answer:** the bill does not use the notwithstanding clause (section 33). Parliament could use it later to keep the law working despite sections 2 or 8, for five years at a time.
 
 We found no lawsuit as of December 16, 2026. OpenMedia told [BetaKit](https://betakit.com/civil-liberties-advocates-say-canada-is-making-generational-mistake-as-bill-c-22-moves-to-become-law/) that it will "look to support a court challenge".
@@ -111,10 +111,10 @@ We found no lawsuit as of December 16, 2026. OpenMedia told [BetaKit](https://be
 | --- | --- |
 | `post_claim_does_not_follow` | "In 180 days, providers must start storing" does not follow from the bill. |
 | `retention_by_day_180_is_possible` | It could still happen by then, if cabinet acts in time. |
-| `expired_order_requires_nothing` | An order has no effect after its last day. |
+| `expired_order_requires_nothing` | After its last day, an order no longer requires storage. Its secrecy can continue. |
 | `government_must_justify_iff` | Four of the seven modelled measures have no judge in advance. If a court finds that one of them is a search, the government must show that it is reasonable. |
 | `retention_turns_on_section_eight` | If retention is within federal power and does not limit expression, the result turns exactly on sections 8 and 1. |
-| `secrecy_turns_on_section_one` | If secrecy is within federal power, the result turns exactly on section 1. |
+| `secrecy_turns_on_section_one` | Under the model's premises, if secrecy is within federal power, the result turns exactly on section 1. |
 | `premises_do_not_decide` | The model's premises fit both outcomes: every measure survives, or only retention falls. This is a fact about the model, not proof that the law is unclear. |
 | `no_declaration_before_assent` | No claim to strike down the bill before royal assent. |
 | `part_one_not_in_federal_court_review` | Federal Court review under Part 2 does not reach the police and CSIS powers in Part 1. |

@@ -19,7 +19,9 @@ inductive Route
   | declaration
   /-- Judicial review of a Part 2 regulation, order or decision in the Federal Court. -/
   | federalCourtReview
-  /-- An accused person challenges a Part 1 power that produced evidence against them. -/
+  /-- An accused person challenges the validity of a Part 1 power that produced evidence against
+  them. To exclude evidence under section 24(2), the accused must also show a breach of their *own*
+  rights (*R. v. Edwards*, [1996] 1 SCR 128). That step is not modelled. -/
   | criminalCase
   deriving DecidableEq, Repr
 
@@ -50,7 +52,8 @@ structure Case where
   provincialCabinetRefers : Prop
   /-- There is a Part 2 regulation, order or decision to review. -/
   actToReview : Prop
-  /-- SAAIA 17(1): a provider gave the Minister 15 days' written notice. -/
+  /-- SAAIA 17(1): at least 15 days before it applies, the provider gave the Minister written
+  notice with a copy of the notice of application. -/
   noticeGiven : Prop
   /-- *Federal Courts Act*, s. 18.1(2): the case meets the 30-day limit for decisions, has an
   extension, or the limit does not apply. -/

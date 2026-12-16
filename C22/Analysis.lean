@@ -14,7 +14,7 @@ namespace C22
 def assentOnly : Timeline := ⟨some 0, none⟩
 
 /-- A provider that no regulation or order covers. -/
-def uncovered : ProviderStatus := ⟨True, none, none, False, False, False⟩
+def uncovered : ProviderStatus := ⟨True, none, none, False, False⟩
 
 /-- Without a cabinet order for Part 2, no provider has to store metadata, on any day. -/
 theorem no_retention_without_cabinet_order (t : Timeline) (h : t.partTwoStart = none)
@@ -26,7 +26,7 @@ theorem no_retention_without_cabinet_order (t : Timeline) (h : t.partTwoStart = 
 ministerial order. -/
 theorem no_retention_without_instrument (t : Timeline) (today : Day) (p : ProviderStatus)
     (hr : p.regulation = none) (ho : p.order = none) : ¬ MustRetain t today p := by
-  rintro ⟨_, _, ⟨_, _, _, r, h, _⟩ | ⟨o, h, _⟩⟩
+  rintro ⟨_, ⟨_, _, _, r, h, _⟩ | ⟨o, h, _⟩⟩
   · simp [hr] at h
   · simp [ho] at h
 
@@ -40,18 +40,23 @@ theorem post_claim_does_not_follow :
 theorem retention_by_day_180_is_possible :
     ∃ (t : Timeline) (p : ProviderStatus), MustRetain t 180 p :=
   ⟨⟨some 0, some 100⟩,
-    ⟨True, some ⟨⟨6, True, false, false, false⟩, 150, True, True⟩, none, False, False, False⟩,
-    ⟨0, 100, rfl, rfl, by decide, by decide⟩, id,
+    ⟨True, some ⟨⟨6, True, false, false, false⟩, 150, True, True, False⟩, none, False, False⟩,
+    ⟨0, 100, rfl, rfl, by decide, by decide⟩,
     .inl ⟨trivial, id, id, _, rfl,
-      ⟨⟨by decide, trivial, rfl, rfl, rfl⟩, trivial, trivial⟩, by decide⟩⟩
+      ⟨⟨by decide, trivial, rfl, rfl, rfl⟩, trivial, trivial⟩, by decide, id⟩⟩
 
-/-- An order stops applying after its last day. -/
+/-- After its last day, an order no longer requires storage. Its secrecy can continue (SAAIA 14). -/
 theorem expired_order_requires_nothing (p : ProviderStatus) (o : MinisterialOrder) (today : Day)
     (h : p.order = some o) (expired : o.validUntil < today) : ¬ p.RetainByOrder today := by
-  rintro ⟨o', h', _, _, hu, _⟩
+  rintro ⟨o', h', _, ⟨_, hu, _⟩, _⟩
   rw [h] at h'
   cases h'
   exact absurd hu (Nat.not_le_of_lt expired)
+
+/-- No order can require storage more than two years after its first day. -/
+theorem order_ends_within_two_years (o : MinisterialOrder) (h : o.MeetsAct) (today : Day)
+    (active : o.ActiveOn today) : today < o.validFrom + 731 :=
+  Nat.lt_of_le_of_lt active.2.1 h.2.2.1
 
 /-! ## 2. Who must justify what -/
 
@@ -71,7 +76,7 @@ theorem retention_turns_on_section_eight (f : Findings)
     (noExpression : ¬ f.limitsExpression .metadataRetention) :
     f.Inconsistent .metadataRetention ↔
       f.privacyExpectation .metadataRetention ∧ f.stateIntrusion .metadataRetention ∧
-        ¬ (f.authorizedByLaw .metadataRetention ∧ f.lawReasonable .metadataRetention) ∧
+        ¬ f.lawReasonable .metadataRetention ∧
         ¬ (f.oakes .searchAndSeizure .metadataRetention).Justified := by
   constructor
   · rintro (h | ⟨r, hi, hj⟩)
@@ -113,7 +118,6 @@ def governmentWins : Findings where
   withinFederalPowers _ := True
   privacyExpectation _ := True
   stateIntrusion m := m ≠ .metadataRetention ∧ m.safeguards ≠ none
-  authorizedByLaw _ := True
   lawReasonable _ := True
   limitsExpression m := m = .orderSecrecy
   oakes _ _ := allJustified
@@ -158,7 +162,7 @@ theorem retentionFalls_only_retention (m : Measure) :
       · exact absurd (by simpa [retentionFalls, hm] using allJustified_justified) hj
   · rintro rfl
     refine .inr ⟨.searchAndSeizure,
-      ⟨trivial, by simp [retentionFalls, Measure.safeguards], fun h => h.2 rfl⟩, ?_⟩
+      ⟨trivial, by simp [retentionFalls, Measure.safeguards], fun h => h rfl⟩, ?_⟩
     simp [retentionFalls, notMinimal, Oakes.Justified]
 
 /-- **The premises fit both outcomes:** every measure survives, or only retention falls. So the
@@ -196,7 +200,7 @@ theorem one_path_to_win (c : Case) (f : Findings)
     c.DeclarationWins f := by
   refine ⟨⟨enacted, standing, ripe⟩, ?_⟩
   rw [target]
-  exact .inr ⟨.searchAndSeizure, ⟨privacy, seizure, fun h => unreasonable h.2⟩,
+  exact .inr ⟨.searchAndSeizure, ⟨privacy, seizure, unreasonable⟩,
     fun j => notMinimal j.2.2.2.1⟩
 
 end C22

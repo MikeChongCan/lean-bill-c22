@@ -47,20 +47,19 @@ structure Findings where
   /-- Section 8: the measure is a search or seizure by the state. For forced storage by a private
   company, this is an open question. -/
   stateIntrusion : Measure → Prop
-  /-- *Collins*, first part: a law authorizes the search. -/
-  authorizedByLaw : Measure → Prop
-  /-- *Collins*, second part, and *Goodwin*: that law is reasonable. -/
+  /-- *Collins*, second part, and *Goodwin*: the law that authorizes the search is reasonable. -/
   lawReasonable : Measure → Prop
   /-- Section 2(b): the measure limits expression. -/
   limitsExpression : Measure → Prop
   /-- The section 1 result for each right and measure. -/
   oakes : Right → Measure → Oakes
 
-/-- When a measure infringes a right, before section 1. The third part of *Collins*, the way that a
-search is carried out, is about one search and not about the law, so it is not here. -/
+/-- When a measure infringes a right, before section 1. The other two parts of *Collins* ask
+if one search was authorized by the law and was carried out reasonably. They are about that search
+and not about the law, so they are not here. -/
 def Findings.Infringes (f : Findings) : Right → Measure → Prop
   | .searchAndSeizure, m =>
-      f.privacyExpectation m ∧ f.stateIntrusion m ∧ ¬ (f.authorizedByLaw m ∧ f.lawReasonable m)
+      f.privacyExpectation m ∧ f.stateIntrusion m ∧ ¬ f.lawReasonable m
   | .expression, m => f.limitsExpression m
 
 /-- A measure violates a right if it infringes the right and section 1 does not save it. -/
