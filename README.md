@@ -98,7 +98,7 @@ This ranking is an opinion, not a Lean result. The government's Charter Statemen
 ### Who can sue, where and when
 
 - **Now:** nobody can ask a court to strike the bill down, because it is not law yet. The federal cabinet can ask the Supreme Court for an opinion, and a provincial cabinet can ask its own court of appeal.
-- **After royal assent:** a person or company whose own rights are affected can sue the Attorney General of Canada, usually in a provincial superior court. A public interest group can also sue if the court grants it standing. A company does not hold its customers’ privacy rights. In [*Rogers*](https://ccla.org/wp-content/uploads/2021/06/R-v.-Rogers-and-Telus-Judgment-January-14-2016-1.pdf), one Ontario trial judge let Rogers and Telus argue those rights against orders to produce records.
+- **After royal assent:** a person or company whose own rights are affected can sue the Attorney General of Canada, usually in a provincial superior court. A public interest group can also sue if the court grants it standing. A company does not hold its customers’ privacy rights. In *Rogers* ([2016 ONSC 70, summary](https://www.blg.com/en/insights/2016/01/production-order-challenge-results-in-recognition-of-duty-to-assert-consumer-privacy-rights)), one Ontario trial judge let Rogers and Telus argue those rights against orders to produce records.
 - **The main obstacle is timing.** Retention has no regulation and no order yet, so the government can argue that a case is too early. The case gets stronger when a regulation or order exists.
 - **After a confirmation demand:** a provider can apply in writing within five business days
   of receipt. For a police demand, it must notify the officer before the answer is due and
