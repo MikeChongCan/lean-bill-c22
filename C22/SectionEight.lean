@@ -1,37 +1,9 @@
-import C22.Bill
-import C22.Authorities
+import C22.Challenge
 
 namespace C22
 
-/-- The police cases concern requests to providers. An urgent taking need not be
-a request. Model only the subscriber branch of Code 487.11(b). -/
-inductive Context where
-  | confirmation (data : Information)
-  | csis (data : Information)
-  | subscriber (data : Information)
-  | urgent (data : Information) (byRequest : Bool)
-  | retention (rule : RetentionRule)
-  | capability
-  | secrecy (disclosure : Disclosure)
-
-def Context.measure : Context → Measure
-  | .confirmation _ => .confirmationDemand
-  | .csis _ => .csisDemand
-  | .subscriber _ => .subscriberOrder
-  | .urgent .. => .urgentSeizure
-  | .retention _ => .metadataRetention
-  | .capability => .accessCapability
-  | .secrecy _ => .orderSecrecy
-
-def Context.policeRequest : Context → Option Information
-  | .confirmation i | .subscriber i | .urgent i true => some i
-  | _ => none
-
 inductive Side where
   | government | challenger
-
-inductive Guarantee where
-  | privacy | speech | fundamentalJustice | fairTrial
 
 inductive Question where
   | expectation | intrusion | reasonable
@@ -43,7 +15,7 @@ structure Record where
   proved : Side → Question → Context → Prop
   exclusive : ∀ q c, proved .government q c → ¬ proved .challenger q c
 
-/-- Authority.hunter and Authority.collins. Assume a valid judicial approval where listed. -/
+/-- Authority.hunter p 161 and Authority.goodwin 56. Assume valid prior approval if listed. -/
 def Safeguards.onus (s : Safeguards) : Side :=
   if s.approval = .judge then .challenger else .government
 
@@ -64,23 +36,20 @@ def Record.SectionEight (e : Record) (c : Context) : Prop :=
 structure Facts where
   unreviewableDiscretion : Context → Prop
   inordinateInnocents : Context → Prop
-  provider : ProviderStatus
-  timeline : Timeline
-  day : Day
-  instrument : RetentionRule → Instrument
+  file : Case
   investigativePurpose : RetentionRule → Prop
   lossOfControl : RetentionRule → Prop
   privateStorage : RetentionRule → Prop
   noOtherAccountability : Context → Prop
 
 def Facts.compelledPreservation (f : Facts) (r : RetentionRule) : Prop :=
-  f.provider.Compelled f.timeline f.day r (f.instrument r)
+  f.file.provider.Compelled f.file.timeline f.file.today r f.file.instrument
 
 theorem actual_duty (f : Facts) (r : RetentionRule) (h : f.compelledPreservation r) :
-    MustRetain f.timeline f.day f.provider := by
+    MustRetain f.file.timeline f.file.today f.file.provider := by
   refine ⟨h.1, ?_⟩
   have applied := h.2
-  cases e : f.instrument r <;> rw [e] at applied
+  cases e : f.file.instrument <;> rw [e] at applied
   · exact .inl applied.1
   · exact .inr applied.1
 
@@ -105,9 +74,9 @@ structure Settled (f : Facts) (e : Record) (v : Evaluation) : Prop where
   /-- Authority.bykovets 92. Police request for a user's IP address. -/
   bykovets : ∀ c i, c.policeRequest = some i → i.includesIP = true → e.Search c
   /-- Authority.hunter p 166, Authority.tse 82 and Authority.goodwin 70. -/
-  review : ∀ c, f.unreviewableDiscretion c → ¬ e.proved .government .reasonable c
+  review : ∀ c, f.unreviewableDiscretion c → e.proved .challenger .reasonable c
   /-- Authority.goodwin 67 and Authority.chehil 51. -/
-  reliability : ∀ c, f.inordinateInnocents c → ¬ e.proved .government .reasonable c
+  reliability : ∀ c, f.inordinateInnocents c → e.proved .challenger .reasonable c
   /-- Authority.tse 82-84. The former emergency power lacked accountability. -/
   tse : ∀ i, ¬ i.laterNotice → ¬ i.otherAccountability → ¬ v.interceptionReasonable i
   /-- Authority.oakes. Government proof must support each element. -/
@@ -133,7 +102,7 @@ def ReevesTheory (f : Facts) (e : Record) : Prop :=
 
 /-- SAAIA 5(6). Contested inference from separate access authority. -/
 def StorageTheory (f : Facts) (e : Record) : Prop :=
-  ∀ r, f.privateStorage r → (f.instrument r).grantsAccess = false →
+  ∀ r, f.privateStorage r → (f.file.instrument).grantsAccess = false →
     e.proved .government .intrusion (.retention r)
 
 /-- Authority.tse by analogy to urgent subscriber seizure. -/
@@ -142,13 +111,19 @@ def UrgentAnalogy (d : Decision) : Prop :=
     d.facts.noOtherAccountability (.urgent i b) →
     ¬ d.record.proved .government .reasonable (.urgent i b)
 
-/-- Authority.tse by analogy to retention under a secret order. -/
+/-- A yes or no answer to a service demand may itself disclose a private link.
+This extension of Authority.spencer is disputed. -/
+def ConfirmationAnalogy (d : Decision) : Prop :=
+  ∀ i : Information, i.linksActivity = true → d.record.Search (.confirmation i)
+
+/-- Authority.tse by analogy only. The actual order must compel this category. -/
+def Facts.SecretRetention (f : Facts) (r : RetentionRule) : Prop :=
+  f.file.instrument = .order ∧ f.compelledPreservation r ∧ f.file.disclosure.Barred
+
 def SecretAnalogy (d : Decision) : Prop :=
-  ∀ a : Disclosure, d.facts.provider.order = some a.order →
-    d.facts.instrument a.order.rule = .order → a.Barred →
-    Measure.orderSecrecy.laterNotice = some false →
-    d.facts.noOtherAccountability (.retention a.order.rule) →
-    ¬ d.record.proved .government .reasonable (.retention a.order.rule)
+  ∀ r, d.facts.SecretRetention r → Measure.orderSecrecy.laterNotice = some false →
+    d.facts.noOtherAccountability (.retention r) →
+    ¬ d.record.proved .government .reasonable (.retention r)
 
 theorem warrantless (e : Record) (c : Context) (s : Safeguards)
     (hs : c.measure.safeguards = some s) (ha : s.approval = .noPriorApproval)
@@ -172,13 +147,48 @@ theorem urgent_notice (d : Decision) (analog : UrgentAnalogy d) (i : Information
   warrantless _ _ ⟨.noPriorApproval, .reasonableSuspicion⟩ rfl rfl
     (d.law.bykovets _ i rfl ip) (analog _ _ rfl gap)
 
-theorem secret_notice (d : Decision) (analog : SecretAnalogy d) (a : Disclosure)
-    (target : d.facts.provider.order = some a.order)
-    (kind : d.facts.instrument a.order.rule = .order)
-    (ban : a.Barred) (gap : d.facts.noOtherAccountability (.retention a.order.rule))
-    (search : d.record.Search (.retention a.order.rule)) :
-    d.record.SectionEight (.retention a.order.rule) :=
+theorem secret_requires_operative (f : Facts) (r : RetentionRule)
+    (h : f.SecretRetention r) :
+    f.file.timeline.Enacted f.file.today ∧
+    ∃ o, f.file.provider.order = some o ∧ o.duty = .retain r ∧ o.Operative f.file.today := by
+  obtain ⟨kind, forced, _⟩ := h
+  obtain ⟨⟨a, s, ha, _, early, active⟩, applied⟩ := forced
+  rw [kind] at applied
+  obtain ⟨⟨o, ho, ok, _⟩, x, hx, term⟩ := applied
+  cases ho.symm.trans hx
+  exact ⟨⟨a, ha, Nat.le_trans early active⟩, o, ho, term, ok⟩
+
+theorem secret_notice (d : Decision) (analog : SecretAnalogy d) (r : RetentionRule)
+    (active : d.facts.SecretRetention r) (gap : d.facts.noOtherAccountability (.retention r))
+    (search : d.record.Search (.retention r)) :
+    d.record.SectionEight (.retention r) :=
   warrantless _ _ ⟨.noPriorApproval, .noExpressSuspicion⟩ rfl rfl search
-    (analog _ target kind ban rfl gap)
+    (analog _ active rfl gap)
+
+theorem confirmation_claim (d : Decision) (analog : ConfirmationAnalogy d) (i : Information)
+    (link : i.linksActivity = true)
+    (missing : ¬ d.record.proved .government .reasonable (.confirmation i)) :
+    d.record.SectionEight (.confirmation i) :=
+  warrantless _ _ ⟨.noPriorApproval, .reasonableSuspicion⟩ rfl rfl (analog i link) missing
+
+theorem binding_limits (d : Decision) (c : Context)
+    (bad : d.facts.unreviewableDiscretion c ∨ d.facts.inordinateInnocents c) :
+    ¬ d.record.proved .government .reasonable c :=
+  fun h => d.record.exclusive _ _ h (bad.elim (d.law.review c) (d.law.reliability c))
+
+theorem settled_defect (d : Decision) (c : Context) (s : Safeguards)
+    (hs : c.measure.safeguards = some s)
+    (bad : d.facts.unreviewableDiscretion c ∨ d.facts.inordinateInnocents c) :
+    d.record.Unreasonable c := by
+  refine ⟨s, hs, ?_⟩
+  cases s.onus with
+  | government => exact binding_limits d c bad
+  | challenger => exact bad.elim (d.law.review c) (d.law.reliability c)
+
+theorem subscriber_defect (d : Decision) (i : Information)
+    (bad : d.facts.unreviewableDiscretion (.subscriber i) ∨
+      d.facts.inordinateInnocents (.subscriber i))
+    (search : d.record.Search (.subscriber i)) : d.record.SectionEight (.subscriber i) :=
+  ⟨search, settled_defect d _ ⟨.judge, .reasonableSuspicion⟩ rfl bad⟩
 
 end C22

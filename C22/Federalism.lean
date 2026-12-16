@@ -6,7 +6,7 @@ namespace C22
 means property and civil rights alone, excluding an independent federal aspect. -/
 inductive Substance where
   | procedure
-  | criminal (prohibition penalty publicPurpose : Prop)
+  | criminal (prohibition penalty criminalLawPurpose : Prop)
   | propertyAndCivilRights
   | otherFederal
 
@@ -16,34 +16,33 @@ structure Division where
   /-- The court assesses integration at the level required by the encroachment. -/
   sufficientlyIntegrated : Measure → Prop
 
-/-- Authority.genetic 66-67 and Authority.lacombe 42-43. Selected routes only.
+/-- Authority.firearms 27 and Authority.lacombe 42-43. Selected routes only.
 Section 91(27) includes criminal procedure. Section 92(13) is provincial. -/
 def Division.Valid (d : Division) (m : Measure) : Prop :=
   match d.substance m with
-  | .procedure => m.part = .one
-  | .criminal ban penalty purpose => ban ∧ penalty ∧ purpose
+  | .procedure => True
+  | .criminal ban penalty purpose =>
+      match m with
+      | .orderSecrecy => Proceeding.prosecution41.summaryConviction = true ∧ purpose
+      | _ => ban ∧ penalty ∧ purpose
   | .propertyAndCivilRights =>
-      m.part = .two ∧ d.validFederalScheme m ∧ d.sufficientlyIntegrated m
+      d.validFederalScheme m ∧ d.sufficientlyIntegrated m
   | .otherFederal => True
 
-theorem subscriber_procedure (d : Division) (h : d.substance .subscriberOrder = .procedure) :
-    d.Valid .subscriberOrder := by
-  unfold Division.Valid
-  rw [h]
-  exact rfl
+theorem criminal_procedure (d : Division) (m : Measure) (h : d.substance m = .procedure) :
+    d.Valid m := by
+  simp [Division.Valid, h]
 
-theorem ancillary_retention (d : Division)
-    (h : d.substance .metadataRetention = .propertyAndCivilRights) :
-    d.Valid .metadataRetention ↔
-      d.validFederalScheme .metadataRetention ∧ d.sufficientlyIntegrated .metadataRetention := by
-  simp [Division.Valid, h, Measure.part]
+theorem ancillary_validity (d : Division) (m : Measure)
+    (h : d.substance m = .propertyAndCivilRights) :
+    d.Valid m ↔ d.validFederalScheme m ∧ d.sufficientlyIntegrated m := by
+  simp [Division.Valid, h]
 
-/-- SAAIA 14 and 41. Assume the court identifies this prohibition and its
-summary penalty as the substance of the impugned law. -/
-theorem secrecy_criminal (d : Division) (a : Disclosure) (ban : a.Barred) (purpose : Prop)
-    (h : d.substance .orderSecrecy =
-      .criminal a.Barred (Proceeding.prosecution41.summaryConviction = true) purpose) :
+/-- SAAIA 14 is a prohibition. Section 41 attaches a fine. Neither fact
+depends on the decision about any particular proposed publication. -/
+theorem secrecy_criminal (d : Division) (ban penalty purpose : Prop)
+    (h : d.substance .orderSecrecy = .criminal ban penalty purpose) :
     d.Valid .orderSecrecy ↔ purpose := by
-  simp [Division.Valid, h, ban, Proceeding.summaryConviction]
+  simp [Division.Valid, h, Proceeding.summaryConviction]
 
 end C22

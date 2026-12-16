@@ -62,6 +62,7 @@ def RetentionRule.WithinAct (r : RetentionRule) : Prop :=
 /-- A cabinet regulation that requires retention, under SAAIA 5(2)(d). -/
 structure Regulation where
   rule : RetentionRule
+  made : Day
   inForceFrom : Day
   /-- SAAIA 5(3): cabinet took the listed factors into account. -/
   factorsConsidered : Prop
@@ -75,11 +76,21 @@ structure Regulation where
 proportionate" condition here: the House rejected Senate amendments 4(b)(ii) to (vi). It said that
 cabinet must consider this in any case. -/
 def Regulation.MeetsAct (r : Regulation) : Prop :=
-  r.rule.WithinAct ∧ r.factorsConsidered ∧ r.categoryEssential
+  r.rule.WithinAct ∧ r.factorsConsidered ∧ r.categoryEssential ∧ r.made ≤ r.inForceFrom
 
-/-- A ministerial order that requires retention, under SAAIA 7(1). -/
+/-- One challenged term of a section 7 order. -/
+inductive Duty where
+  | retain (rule : RetentionRule)
+  | capability
+
+def Duty.WithinAct : Duty → Prop
+  | .retain r => r.WithinAct
+  | .capability => True
+
+/-- Capability design limits are outside the model. -/
 structure MinisterialOrder where
-  rule : RetentionRule
+  duty : Duty
+  made : Day
   validFrom : Day
   /-- The last day of the period that the order specifies. -/
   validUntil : Day
@@ -105,9 +116,9 @@ structure MinisterialOrder where
 /-- The express conditions on an order that requires retention. Two years is at most 731 days (with
 a leap day), and the model counts the first and the last day. -/
 def MinisterialOrder.MeetsAct (o : MinisterialOrder) : Prop :=
-  o.rule.WithinAct ∧ o.validFrom ≤ o.validUntil ∧ o.validUntil < o.validFrom + 731 ∧
+  o.duty.WithinAct ∧ o.validFrom ≤ o.validUntil ∧ o.validUntil < o.validFrom + 731 ∧
     o.disclosureHandled ∧ o.commissionerApproved ∧ o.ministerSatisfiedProportional ∧
-    o.providerHeard ∧ (o.committeeRequested → o.committeeConsulted)
+    o.providerHeard ∧ (o.committeeRequested → o.committeeConsulted) ∧ o.made ≤ o.validFrom
 
 /-- SAAIA 10: the order applies on this day. -/
 def MinisterialOrder.ActiveOn (o : MinisterialOrder) (today : Day) : Prop :=
@@ -124,17 +135,29 @@ structure ProviderStatus where
   under an order. -/
   exemptForNow : Prop
   /-- SAAIA 12: an inconsistent order prevails over the regulation. -/
-  regulationDisplaced : Prop
+  inconsistentTerms : Prop
+
+def MinisterialOrder.Operative (o : MinisterialOrder) (day : Day) : Prop :=
+  o.MeetsAct ∧ o.ActiveOn day ∧ ¬ o.needsSystemicVulnerability
+
+/-- SAAIA 12. Compare the particular terms in dispute. -/
+def ProviderStatus.Displaced (p : ProviderStatus) (day : Day) : Prop :=
+  p.inconsistentTerms ∧ ∃ o, p.order = some o ∧ o.Operative day
+
+theorem no_order_no_displacement (p : ProviderStatus) (day : Day) (h : p.order = none) :
+    ¬ p.Displaced day := by
+  rintro ⟨_, o, present, _⟩
+  simp [h] at present
 
 /-- A regulation requires this provider to keep metadata today. -/
 def ProviderStatus.RetainByRegulation (p : ProviderStatus) (today : Day) : Prop :=
-  p.isCoreProvider ∧ ¬ p.exemptForNow ∧ ¬ p.regulationDisplaced ∧
+  p.isCoreProvider ∧ ¬ p.exemptForNow ∧ ¬ p.Displaced today ∧
     ∃ r, p.regulation = some r ∧ r.MeetsAct ∧ r.inForceFrom ≤ today ∧
       ¬ r.needsSystemicVulnerability
 
 /-- A ministerial order requires this provider to keep metadata today. -/
 def ProviderStatus.RetainByOrder (p : ProviderStatus) (today : Day) : Prop :=
-  ∃ o, p.order = some o ∧ o.MeetsAct ∧ o.ActiveOn today ∧ ¬ o.needsSystemicVulnerability
+  ∃ o, p.order = some o ∧ o.Operative today ∧ ∃ r, o.duty = .retain r
 
 /-- A provider must keep metadata only if Part 2 is in force and a regulation or an order requires
 it. -/
@@ -193,7 +216,8 @@ structure Safeguards where
   deriving DecidableEq, Repr
 
 /-- The safeguards in the text, for the measures that take or store personal information.
-`none` means that the measure does not do that by itself.
+For capability duties this describes individual approval if a search is found.
+CSIS 20.22 has no separate suspicion test. Its section 12 or 16 mandate still applies.
 
 Retention has no person-by-person approval. The Intelligence Commissioner approves a ministerial
 order as a whole, and does not approve a regulation. A provider can ask a judge to cancel a
@@ -204,7 +228,7 @@ def Measure.safeguards : Measure → Option Safeguards
   | .subscriberOrder => some ⟨.judge, .reasonableSuspicion⟩
   | .urgentSeizure => some ⟨.noPriorApproval, .reasonableSuspicion⟩
   | .metadataRetention => some ⟨.noPriorApproval, .noExpressSuspicion⟩
-  | .accessCapability => none
+  | .accessCapability => some ⟨.noPriorApproval, .noExpressSuspicion⟩
   | .orderSecrecy => none
 
 /-- SAAIA 5(6) and 7(1). Neither route itself authorizes customer data access. -/
@@ -220,7 +244,7 @@ def ProviderStatus.Compelled (p : ProviderStatus) (t : Timeline) (day : Day)
   t.PartTwoInForce day ∧
     match kind with
     | .regulation => p.RetainByRegulation day ∧ ∃ x, p.regulation = some x ∧ x.rule = r
-    | .order => p.RetainByOrder day ∧ ∃ x, p.order = some x ∧ x.rule = r
+    | .order => p.RetainByOrder day ∧ ∃ x, p.order = some x ∧ x.duty = .retain r
 
 /-- The specific provisions examined for later notice to the data subject.
 Neither Code 487.11(b) nor SAAIA 14 mandates it. Other laws are outside this lookup. -/
@@ -228,22 +252,33 @@ def Measure.laterNotice : Measure → Option Bool
   | .urgentSeizure | .orderSecrecy => some false
   | _ => none
 
-/-- SAAIA 14 and 15. Consider disclosure of the fact of a section 7 order. -/
+/-- SAAIA 15(1). Terms can exclude the proposed publication. -/
+inductive Permission where
+  | refused
+  | unconditional
+  | conditional (termsMet : Prop)
+
+def Permission.Covers : Permission → Prop
+  | .refused => False
+  | .unconditional => True
+  | .conditional met => met
+
+/-- A decision on a provider request concerning its section 7 order. -/
+structure DisclosureDecision where
+  made : Day
+  permission : Permission
+  /-- Section 15(2.1), separate from the section 7 balance. -/
+  ministerBalanced : Prop
+
 structure Disclosure where
-  order : MinisterialOrder
   permittedByOrder : Prop
   otherwisePermitted : Prop
-  authorizationRequested : Prop
-  ministerBalanced : Prop
-  authorized : Prop
+  decision : Option DisclosureDecision
 
-/-- SAAIA 14(c). This covers past orders too. -/
-def Disclosure.Barred (d : Disclosure) : Prop :=
-  ¬ (d.permittedByOrder ∨ d.otherwisePermitted ∨ d.authorized)
-
-/-- SAAIA 7(1.1) to (1.3) and 15(2.1). Assume a decision on any request. -/
-def Disclosure.Balanced (d : Disclosure) : Prop :=
-  d.order.disclosureHandled ∧ (d.authorizationRequested → d.ministerBalanced)
+/-- Section 14(c) covers past orders too. -/
+def Disclosure.Barred (a : Disclosure) : Prop :=
+  ¬ (a.permittedByOrder ∨ a.otherwisePermitted ∨
+    ∃ d, a.decision = some d ∧ d.permission.Covers)
 
 /-- Alternative proceedings for a breach of section 14. -/
 inductive Proceeding
@@ -255,5 +290,34 @@ Sections 28 and 29 provide a compliance penalty. -/
 def Proceeding.summaryConviction : Proceeding → Bool
   | .prosecution41 => true
   | .violation29 => false
+
+/-- The police cases concern requests to providers. An urgent taking need not be
+a request. Model only the subscriber branch of Code 487.11(b). -/
+inductive Context where
+  | confirmation (data : Information)
+  | csis (data : Information)
+  | subscriber (data : Information)
+  | urgent (data : Information) (byRequest : Bool)
+  | retention (rule : RetentionRule)
+  | capability
+  | secrecy
+
+def Context.measure : Context → Measure
+  | .confirmation _ => .confirmationDemand
+  | .csis _ => .csisDemand
+  | .subscriber _ => .subscriberOrder
+  | .urgent .. => .urgentSeizure
+  | .retention _ => .metadataRetention
+  | .capability => .accessCapability
+  | .secrecy => .orderSecrecy
+
+def Context.policeRequest : Context → Option Information
+  | .subscriber i | .urgent i true => some i
+  | _ => none
+
+/-- Lawful categories for testing the enabling provision. -/
+def Context.WithinStatute : Context → Prop
+  | .retention r => r.WithinAct
+  | _ => True
 
 end C22

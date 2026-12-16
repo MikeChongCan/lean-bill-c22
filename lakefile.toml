@@ -1,5 +1,7 @@
 name = "c22"
 defaultTargets = ["C22"]
+moreLeanArgs = ["-DwarningAsError=true"]
 
 [[lean_lib]]
 name = "C22"
+roots = ["C22", "C22.Audit"]

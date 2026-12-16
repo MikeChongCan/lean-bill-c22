@@ -1,99 +1,10 @@
 import C22.OtherRights
 import C22.Federalism
-import C22.Challenge
 
 namespace C22
 
-/-- One challenge, with findings for the additional grounds. -/
-structure Merits where
-  decision : Decision
-  division : Division
-  speech : Context → Expression
-  deprivation : Context → Deprivation
-  charge : Context → Charge
-
-def Merits.Infringes (m : Merits) (c : Context) : Guarantee → Prop
-  | .privacy => m.decision.record.SectionEight c
-  | .speech =>
-    match c with
-    | .secrecy a => a.publication.Limited
-    | _ => (m.speech c).Limited
-  | .fundamentalJustice => (m.deprivation c).SectionSeven
-  | .fairTrial => (m.charge c).SectionEleven ∧ (m.charge c).fairTrialDenied
-
-def Merits.Violates (m : Merits) (c : Context) (r : Guarantee) : Prop :=
-  m.Infringes c r ∧ m.decision.record.Unsaved r c
-
-/-- Section 52(1) grounds before any future override. -/
-def Merits.Inconsistent (m : Merits) (c : Context) : Prop :=
-  ¬ m.division.Valid c.measure ∨ ∃ r, m.Violates c r
-
-def Case.DeclarationWins (k : Case) (m : Merits) (c : Context) : Prop :=
-  k.measure = c.measure ∧ k.CanBeHeard .declaration ∧ m.Inconsistent c
-
-/-- Authority.schachter and Authority.ontarioG. The court decides whether
-tailoring fits legislative intent and leaves a workable law. -/
-inductive Relief where
-  | strike
-  | sever
-  | readDown
-
-structure RemedyFindings where
-  separable : Prop
-  preciseNarrowerScope : Prop
-  legislatureWouldKeepRest : Prop
-  governmentProvedCompellingInterest : Prop
-  governmentProvedDuration : Nat → Prop
-  courtGrantsSuspension : Prop
-
-def RemedyFindings.Fits (f : RemedyFindings) : Relief → Prop
-  | .strike => True
-  | .sever => f.separable ∧ f.legislatureWouldKeepRest
-  | .readDown => f.preciseNarrowerScope ∧ f.legislatureWouldKeepRest
-
-/-- Authority.ontarioG 133 and 135. Only the inconsistent extent is affected.
-Time runs from the declaration. Zero delay means immediate effect. -/
-def RemedyFindings.NoForce (f : RemedyFindings) (m : Merits) (c : Context)
-    (form : Relief) (delay elapsed : Nat) : Prop :=
-  m.Inconsistent c ∧ f.Fits form ∧
-    (delay = 0 ∨ (f.governmentProvedCompellingInterest ∧
-      f.governmentProvedDuration delay ∧ f.courtGrantsSuspension)) ∧ delay ≤ elapsed
-
-theorem no_unsupported_delay (f : RemedyFindings) (m : Merits) (c : Context)
-    (form : Relief) (delay elapsed : Nat) (h : f.NoForce m c form delay elapsed)
-    (missing : ¬ f.governmentProvedCompellingInterest) : delay = 0 :=
-  h.2.2.1.resolve_right (fun p => missing p.1)
-
-/-- Section 24(1) and Authority.edwards for personal section 8 standing. -/
-structure PersonalClaim where
-  competentCourt : Prop
-  ownRightViolated : Prop
-  appropriateAndJust : Prop
-  evidenceObtainedInBreach : Prop
-  /-- Authority.grant 71. Disrepute after balancing seriousness of conduct,
-  impact on the accused and society's interest in a decision on the merits. -/
-  admissionBringsDisrepute : Prop
-
-def PersonalClaim.IndividualRelief (p : PersonalClaim) : Prop :=
-  p.competentCourt ∧ p.ownRightViolated ∧ p.appropriateAndJust
-
-/-- Authority.edwards and Authority.grant. Section 24(2) on the criminal route. -/
-def PersonalClaim.Exclude (p : PersonalClaim) (k : Case) : Prop :=
-  k.CanBeHeard .criminalCase ∧ p.competentCourt ∧ p.ownRightViolated ∧
-    p.evidenceObtainedInBreach ∧ p.admissionBringsDisrepute
-
-theorem no_third_party_remedy (p : PersonalClaim) (k : Case) (h : ¬ p.ownRightViolated) :
-    ¬ p.IndividualRelief ∧ ¬ p.Exclude k :=
-  ⟨fun x => h x.2.1, fun x => h x.2.2.1⟩
-
-theorem no_part_two_exclusion_route (p : PersonalClaim) (k : Case)
-    (h : k.measure = .metadataRetention) : ¬ p.Exclude k := by
-  intro x
-  have part := x.1.1
-  simp [h, Measure.part] at part
-
-/-- Section 33. One prospective declaration, measured in completed years
-since entry into force. A renewal would be a new declaration. -/
+/-- Authority.ford. Section 33 declarations operate prospectively. Count completed
+years since entry into force at the time of the challenged interference. -/
 structure Override where
   expresslyCovers : Measure → Nat → Prop
   stillInTerm : Prop
@@ -109,15 +20,118 @@ def Guarantee.section : Guarantee → Nat
   | .fundamentalJustice => 7
   | .fairTrial => 11
 
-def Merits.AfterOverride (m : Merits) (c : Context) (o : Override) : Prop :=
-  ¬ m.division.Valid c.measure ∨
-    ∃ r, m.Violates c r ∧ ¬ o.Effective c.measure r.section
+/-- The record and additional findings concern one file. The bill has no override. -/
+structure Merits where
+  decision : Decision
+  division : Division
+  speech : Expression
+  deprivation : Deprivation
+  charge : Charge
+  declaration : Option Override := none
 
-theorem federalism_survives (m : Merits) (c : Context) (o : Override)
-    (h : ¬ m.division.Valid c.measure) : m.AfterOverride c o := .inl h
+def Merits.file (m : Merits) := m.decision.facts.file
 
-theorem override_expires (m : Merits) (c : Context) (o : Override)
-    (h : 5 ≤ o.yearsElapsed) : m.AfterOverride c o ↔ m.Inconsistent c := by
-  simp [Merits.AfterOverride, Merits.Inconsistent, Override.Effective, Nat.not_lt.mpr h]
+def Merits.Infringes (m : Merits) : Guarantee → Prop
+  | .privacy => m.decision.record.SectionEight m.file.context
+  | .speech =>
+    match m.file.context with
+    | .secrecy => (m.file.disclosure.publication m.speech.effectOnProtectedValues).Limited
+    | _ => m.speech.Limited
+  | .fundamentalJustice => m.deprivation.SectionSeven
+  | .fairTrial => ∃ p, m.file.proceeding = some p ∧ m.charge.SectionEleven p ∧
+      m.charge.fairTrialDenied
+
+def Merits.Violates (m : Merits) (r : Guarantee) : Prop :=
+  m.Infringes r ∧ m.decision.record.Unsaved r m.file.context
+
+def Merits.Shielded (m : Merits) (r : Guarantee) : Prop :=
+  ∃ o, m.declaration = some o ∧ o.Effective m.file.measure r.section
+
+/-- Section 52(1) grounds after any effective override. -/
+def Merits.Inconsistent (m : Merits) : Prop :=
+  ¬ m.division.Valid m.file.measure ∨ ∃ r, m.Violates r ∧ ¬ m.Shielded r
+
+theorem federalism_survives (m : Merits) (h : ¬ m.division.Valid m.file.measure) :
+    m.Inconsistent := .inl h
+
+theorem override_expires (m : Merits) (o : Override) (present : m.declaration = some o)
+    (h : 5 ≤ o.yearsElapsed) (r : Guarantee) : ¬ m.Shielded r := by
+  simp [Merits.Shielded, present, Override.Effective, Nat.not_lt.mpr h]
+
+/-- The retention claim here challenges a duty as applied. Facial challenges
+before implementation are outside this route. -/
+def Merits.DeclarationWins (m : Merits) : Prop :=
+  m.file.CanBeHeard .declaration ∧ m.Inconsistent ∧
+    match m.file.context with
+    | .retention r => m.decision.facts.compelledPreservation r
+    | _ => True
+
+/-- Authority.schachter and Authority.ontarioG. -/
+inductive Relief where
+  | strike | sever | readDown | readIn
+
+structure RemedyFindings where
+  /-- Court findings include precision, feasibility and legislative intent. -/
+  severanceAppropriate : Prop
+  narrowerScopeAppropriate : Prop
+  extensionAppropriate : Prop
+  governmentProvedCompellingInterest : Prop
+  governmentProvedDuration : Nat → Prop
+  courtGrantsSuspension : Prop
+
+def RemedyFindings.Fits (f : RemedyFindings) : Relief → Prop
+  | .strike => ¬ (f.severanceAppropriate ∨ f.narrowerScopeAppropriate ∨ f.extensionAppropriate)
+  | .sever => f.severanceAppropriate
+  | .readDown => f.narrowerScopeAppropriate
+  | .readIn => f.extensionAppropriate
+
+/-- Authority.ontarioG 111-114, 133 and 135. Only the inconsistent extent is
+affected. Elapsed time runs from the declaration. -/
+def RemedyFindings.NoForce (f : RemedyFindings) (m : Merits)
+    (form : Relief) (delay elapsed : Nat) : Prop :=
+  m.file.timeline.Enacted m.file.today ∧ m.Inconsistent ∧ f.Fits form ∧
+    (delay = 0 ∨ (f.governmentProvedCompellingInterest ∧
+      f.governmentProvedDuration delay ∧ f.courtGrantsSuspension)) ∧ delay ≤ elapsed
+
+theorem no_unsupported_delay (f : RemedyFindings) (m : Merits)
+    (form : Relief) (delay elapsed : Nat) (h : f.NoForce m form delay elapsed)
+    (missing : ¬ f.governmentProvedCompellingInterest) : delay = 0 :=
+  h.2.2.2.1.resolve_right (fun p => missing p.1)
+
+theorem tailored_first (f : RemedyFindings) (m : Merits) (delay elapsed : Nat)
+    (fits : f.Fits .sever ∨ f.Fits .readDown ∨ f.Fits .readIn) :
+    ¬ f.NoForce m .strike delay elapsed := fun h => h.2.2.1 fits
+
+structure PersonalClaim where
+  merits : Merits
+  right : Guarantee
+  competentCourt : Prop
+  /-- The claimant is the holder of the right at issue in this file. -/
+  claimantHoldsRight : Prop
+  appropriateAndJust : Prop
+  /-- Authority.grant 71. Balance seriousness of conduct, impact on the accused
+  and society's interest in adjudication on the merits. -/
+  admissionBringsDisrepute : Prop
+
+/-- Authority.edwards. Public interest standing alone does not qualify. -/
+def PersonalClaim.PersonalBreach (p : PersonalClaim) : Prop :=
+  p.merits.file.timeline.Enacted p.merits.file.today ∧ p.competentCourt ∧
+    p.merits.file.claimant.directlyAffected ∧ p.claimantHoldsRight ∧
+    p.merits.Violates p.right ∧ ¬ p.merits.Shielded p.right
+
+def PersonalClaim.IndividualRelief (p : PersonalClaim) : Prop :=
+  p.PersonalBreach ∧ p.appropriateAndJust
+
+/-- Authority.wittwer and Authority.grant. Assess the connection to this breach. -/
+def PersonalClaim.Exclude (p : PersonalClaim) : Prop :=
+  p.PersonalBreach ∧ p.merits.file.CanBeHeard .criminalCase ∧
+    (p.merits.file.evidence p.right).Connected ∧ p.admissionBringsDisrepute
+
+theorem shield_blocks_personal (p : PersonalClaim) (h : p.merits.Shielded p.right) :
+    ¬ p.IndividualRelief ∧ ¬ p.Exclude :=
+  ⟨fun x => x.1.2.2.2.2.2 h, fun x => x.1.2.2.2.2.2 h⟩
+
+theorem remote_evidence (p : PersonalClaim) (h : (p.merits.file.evidence p.right).remoteOrTenuous) :
+    ¬ p.Exclude := fun x => x.2.2.1.2.2 h
 
 end C22

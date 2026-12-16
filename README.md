@@ -25,6 +25,11 @@ A short, sourced brief on Canada's Bill C-22, the *Lawful Access Act, 2026*. It 
 **Part 1: police and CSIS access to data**
 
 - Police can demand that a telecom provider confirm whether it serves a person, account or identifier. This needs reasonable grounds to suspect an offence, but no judge.
+- CSIS can also ask for a yes or no answer. Section 20.22 has no separate suspicion test.
+  It operates within the CSIS mandate under [section 12](https://laws-lois.justice.gc.ca/eng/acts/C-23/section-12.html)
+  and [section 16](https://laws-lois.justice.gc.ca/eng/acts/C-23/section-16.html).
+  Section 12 limits collection to what is strictly necessary for investigating suspected threats
+  on reasonable grounds. Section 16 deals with assistance in gathering foreign intelligence.
 - A judge or justice can order any person who provides services to the public to produce subscriber information, such as name, address, email, account numbers and device identifiers. The test is also reasonable grounds to suspect.
 
 **Part 2: duties on electronic service providers** (the *Supporting Authorized Access to Information Act*)
@@ -32,7 +37,10 @@ A short, sourced brief on Canada's Bill C-22, the *Lawful Access Act, 2026*. It 
 - Cabinet can make regulations that require "core providers" to build access capabilities and to keep categories of metadata for up to six months.
 - The Minister of Public Safety can put the same duties on any electronic service provider by order. An order lasts two years at most and needs the Intelligence Commissioner's approval.
 - A provider must not disclose an order, its content, or the Minister's invitation to comment on it, unless the Act, the order, the Minister or the *Canada Evidence Act* permits it. This has no end date.
-- The usual maximum administrative penalty is $50,000 for an individual and $250,000 for any other person. Some breaches, such as disclosing an order, can instead be prosecuted: fines go up to $100,000 and $500,000, for each day.
+- The usual maximum administrative penalty is $50,000 for an individual and $250,000 for anyone
+  else. Each day counts as a separate violation under section 29(3). Default on a compliance
+  agreement can double the penalty. Some breaches, such as disclosing an order, can instead
+  lead to prosecution. Fines can reach $100,000 and $500,000 respectively for each day.
 
 **Limits in Part 2**
 
@@ -58,6 +66,8 @@ A short, sourced brief on Canada's Bill C-22, the *Lawful Access Act, 2026*. It 
 | --- | --- |
 | Remove the power to require *installation* of devices | Kept |
 | Advisory committee, which the Minister must consult on an order if the provider asks | Kept |
+| Minister may consult the committee before recommending regulations (4(b)(vii)) | Kept |
+| Secrecy also covers information about committee consultations (4(e)(i)) | Kept |
 | "Systemic vulnerability" also covers data being *altered*, and no longer refers to international technical standards | Kept |
 | The forms for subscriber-information orders must specify the information sought, as the bill already required | Kept |
 | Minister must weigh the public interest in disclosing an order | Kept |
@@ -77,7 +87,7 @@ A short, sourced brief on Canada's Bill C-22, the *Lawful Access Act, 2026*. It 
 | --- | --- | --- | --- |
 | Metadata retention | Section 8 of the *Charter* (unreasonable search or seizure): it can store data about people who are not suspected of anything, with no judge. In *Bykovets* (2024), the Court held that a police request for an IP address was a search. Extending that reasoning to retention is disputed. | A company stores the data, not the state. Police still need a separate legal power to get it. | Highest, if the rules are broad |
 | Secrecy of orders | Section 2(b) (expression): the ban has no end date and covers even the invitation to comment. The government's [Charter Statement](https://www.justice.gc.ca/eng/csj-sjc/pl/charter-charte/c22_2.html) says that it engages this right. | Section 1 (reasonable limits): it protects police methods, and the Minister must weigh the public interest in disclosure. | Medium |
-| Confirmation demands by police and CSIS | Section 8: no judge approves them first. The CSIS version has no express suspicion test. | They give one basic fact, and the provider can ask a judge to cancel them. | Medium |
+| Confirmation demands by police and CSIS | Section 8: no judge approves them first. CSIS section 20.22 adds no suspicion test of its own to the limits in sections 12 and 16. | They give one basic fact, and the provider can ask a judge to cancel them. | Medium |
 | Urgent seizure of subscriber information | Section 8: there is no order from a judge, and the section does not require notice afterwards. | Courts have long accepted urgent searches, and the conditions for an order must exist. | Medium |
 | Subscriber-information order | Section 8: suspicion is a lower test than the usual "reasonable grounds to believe". | A judge approves it, and courts have accepted the suspicion test for some searches. | Lower |
 | Part 2 as a whole | Division of powers: it regulates local businesses, which is usually provincial. | Criminal law and telecommunications are federal. | Lower |
@@ -89,104 +99,142 @@ This ranking is an opinion, not a Lean result. The government's Charter Statemen
 - **Now:** nobody can ask a court to strike the bill down, because it is not law yet. The federal cabinet can ask the Supreme Court for an opinion, and a provincial cabinet can ask its own court of appeal.
 - **After royal assent:** a person or company whose own rights are affected can sue the Attorney General of Canada, usually in a provincial superior court. A public interest group can also sue if the court grants it standing. A company cannot simply rely on the privacy rights of its customers.
 - **The main obstacle is timing.** Retention has no regulation and no order yet, so the government can argue that a case is too early. The case gets stronger when a regulation or order exists.
-- **After a regulation or order:** the Federal Court can review it. It can cancel one bad regulation or order while the law stays. For an order or decision, the usual deadline is 30 days after communication, subject to extension. Section 17 also requires a provider to give the Minister written notice with a copy of the notice of application at least 15 days before filing. Whether those rules cover a regulation is a separate question.
-- **In a criminal case:** an accused person can challenge the power that produced the evidence. To have the evidence excluded, they must show a breach of their own rights.
+- **After a confirmation demand:** a provider can apply in writing within five business days
+  of receipt. For a police demand, it must notify the officer before the answer is due and
+  apply to a judge in the district of receipt. For CSIS, it must apply to the Federal Court
+  before the answer is due. It must first notify the employee and the judge, using Form 0.2
+  for the judge.
+- **After a regulation or order:** the Federal Court can review it. It can cancel one bad regulation or order while the law stays. For an order or decision, the usual deadline is 30 days after communication, subject to extension. Section 17 also requires a provider to give the Minister written notice with a copy of the notice of application at least 15 clear days before filing.
+  Under [section 27 of the Interpretation Act](https://laws-lois.justice.gc.ca/PDF/I-21.pdf),
+  neither the notice day nor the filing day counts toward those 15 days. If the decision arrives
+  on day 0 and filing is due on day 30, notice is due by day 14. Whether those rules cover a
+  regulation is a separate question.
+- **In a criminal case:** an accused person can challenge a Part 1 power that produced evidence
+  against them or a Part 2 rule they are charged with breaking. They can also challenge a Part 2
+  rule connected to how evidence was obtained. Exclusion requires a breach of their own rights.
 - **Parliament's answer:** the bill does not use the notwithstanding clause (section 33). Parliament could use it later to keep the law working despite sections 2 or 8, for five years at a time.
 
 We found no lawsuit as of December 16, 2026. OpenMedia told [BetaKit](https://betakit.com/civil-liberties-advocates-say-canada-is-making-generational-mistake-as-bill-c-22-moves-to-become-law/) that it will "look to support a court challenge".
 
 ## The Lean model
 
-[Lean](https://lean-lang.org) checks what follows from the stated assumptions. It cannot
-predict a judgment. Install [elan](https://github.com/leanprover/elan) and run `lake build`.
-Import `C22.Analysis` for the model. The package root still imports the earlier
-`Constitution.lean` definitions. The analysis is independent of them.
-
-All files below are in [C22](C22/).
-
-| File | What it does |
-| --- | --- |
-| `Bill.lean` | Commencement, powers, provider duties, exceptions and sanctions |
-| `Authorities.lean` | Citations, pinpoints, roles and source checks |
-| `SectionEight.lean` | Information, proof, binding constraints and competing analogies |
-| `Expression.lean` | Disclosure of an order, section 2(b) and justification under section 1 |
-| `Federalism.lean` | Characterization, classification and ancillary powers |
-| `OtherRights.lean` | Three section 7 defects and section 11 applicability |
-| `Challenge.lean` | Standing, routes and timing |
-| `Administrative.lean` | Review of retention regulations and orders |
-| `Remedy.lean` | Constitutional grounds, sections 52(1), 24 and a possible future override |
-| `Analysis.lean` | Timing proofs, retention outcomes and examples |
-| `Audit.lean` | Checks theorem dependencies across the imported C22 modules |
+[Lean](https://lean-lang.org) checks whether a conclusion follows from a set of assumptions.
+It cannot check that the assumptions are true, and it cannot predict a judge.
+For example, the bill gives cabinet a choice of start date for Part 2. Lean checks two
+examples. In one, no provider has to store data on day 180. In the other, a provider does.
 
 ### Reading the results
 
-The bill supplies the safeguards. A `Record` says what each side proved for the particular
-request or retention rule. Both sides can fail to prove their case. A `Decision` must satisfy
-`Settled`, which constrains that record and the court's findings. Other tests compute results
-directly. Contested analogies enter theorems as explicit assumptions.
+**What is proved?** The 180-day start for Part 1 cannot tell us when storage starts.
+Lean also checks what happens if a court accepts either side's argument about privacy.
 
-For example, suppose a provider has to keep IP addresses. The challenger needs an argument
-for privacy in stored data and a separate argument that compelled preservation amounts to
-state intrusion. Under the *Reeves* analogy the purpose and loss of control matter. Under the
-storage theory private custody and the need for separate access authority defeat intrusion.
-The witnesses use the same six-month rule and facts. The proof of intrusion differs.
+**What is assumed?** Imagine a provider must keep IP addresses for six months. The data
+stays with the company. The rule gives police no power to read it. Assume the purpose is
+investigation, users lose control and the rule sweeps in far too many innocent people.
+Assume also that the government fails to justify the limit.
 
-| Theorem | What follows |
+**What must a court decide?** Section 8 protects people against unreasonable searches
+and seizures. Does storing data count as state interference with privacy? The following
+decisions explain why the answer matters.
+
+- [Spencer] treated a police request linking a person to anonymous online activity as a search.
+- [Bykovets] reached that result for a police request for an IP address.
+- [Reeves] held that taking a computer took away control of its data even before police read it.
+
+The first two cases concern police requests. Applying their privacy reasoning to storage
+requires a separate argument. The challenger also argues that forced storage takes away
+control much like taking the computer. The government argues that the provider keeps
+the data and police still need separate authority. Lean checks that either argument can
+fit the same facts and the rules the model treats as settled. Only a court can choose.
+
+*Collins* asks whether a search was authorized, whether the law was reasonable and whether
+the search was carried out reasonably. Here we assume proper execution and test the law.
+*Goodwin* explains how a court weighs the purpose, reliability and safeguards of a search.
+*Tse* found that an emergency wiretap law lacked accountability, including notice afterwards.
+Applying that reasoning to urgent seizures or secret orders is a further assumption.
+
+Section 1 lets the government defend a limit on a right. *Oakes* requires an important goal
+and a proportionate way of reaching it. A court weighs the evidence. When neither party
+proves a point, the side that had to prove it loses that point.
+
+| Theorem | What Lean checks |
 | --- | --- |
-| `post_claim_does_not_follow` | Part 1 starting on day 180 does not compel retention. |
-| `retention_by_day_180_is_possible` | Cabinet could act in time for retention by then. |
-| `expired_order_requires_nothing` | The expired order no longer requires storage. |
-| `government_must_justify_iff` | Four powers put reasonableness on the government. |
-| `warrantless` | For an established search without approval, missing Crown proof loses. |
-| `subscriber_burden` | A challenger must prove the subscriber order unreasonable. |
-| `binding_limits` | Either settled defect bars government proof of reasonableness. |
-| `retention_turns_on_section_eight` | Four proof conditions decide if other grounds fail. |
-| `reeves_infringement` | Both analogies and the stated findings give a section 8 limit. |
-| `reeves_violation` | The section 8 claim wins if section 1 fails. |
-| `one_path_to_win` | A declaration also requires a proper case against that measure. |
-| `storage_no_search` | Private storage under the storage theory defeats a search claim. |
-| `common_facts_conflict` | Both intrusion theories cannot hold on the example facts. |
-| `premises_do_not_decide` | Each fits the settled rules. The retention outcomes differ. |
-| `secrecy_turns_on_section_one` | For barred publication, section 1 decides the speech claim. |
-| `different_proceedings` | Section 11 can cover prosecution alone on the stated findings. |
-| `ancillary_retention` | The provincial characterization needs a scheme and integration. |
-| `no_declaration_before_assent` | A declaration requires enactment. |
-| `part_one_not_in_federal_court_review` | The Part 2 review route excludes Part 1. |
-| `notice_window` | Ordinary deadlines require provider notice by day 15 after communication. |
-| `regulation_alone_falls` | A seven-month regulation can fail while the provision survives. |
-| `federalism_survives` | Section 33 cannot cure a division of powers defect. |
+| `post_claim_does_not_follow` | Starting Part 1 on day 180 need not start storage. |
+| `retention_by_day_180_is_possible` | Cabinet can require storage by day 180. |
+| `expired_order_requires_nothing` | An expired order stops requiring storage. |
+| `government_must_justify_iff` | For five of seven powers, government must justify any search. |
+| `subscriber_burden` | The challenger must show a judge-approved search law is unreasonable. |
+| `subscriber_defect` | Even a judge cannot save a search method that catches too many innocents. |
+| `confirmation_open` | A yes or no service answer need not count as a search. |
+| `capability_can_infringe` | Requiring access tools could breach section 8. |
+| `premises_do_not_decide` | The same storage facts allow a win or a loss for the challenger. |
+| `retention_win_requires_duty` | A claim against actual storage needs a duty in force. |
+
+Five measures lack individual approval. They are police and CSIS demands,
+urgent seizure, storage and access tools. The challenger must first establish a search.
+
+### Other rights and remedies
+
+Section 2(b) protects expression. A provider may still face limits if permission to speak
+comes with conditions. Section 7 protects life, liberty and personal security. The model
+asks if a law harms one of them for no related reason, goes too far in whom it covers or
+causes harm grossly out of proportion to its goal. Section 11 gives people charged with
+an offence protections such as a fair trial. A court decides whether an administrative
+process is criminal in substance or carries a truly punitive consequence.
+
+Section 24(1) allows a court to give a person a fair remedy for a breach of their rights.
+Section 24(2) requires exclusion of evidence linked to a breach if admitting it would
+discredit the justice system. *Grant* asks how serious the conduct was, how it affected
+the accused and how much deciding the case on its merits matters to society.
+
+Section 33 lets Parliament temporarily override section 2 or sections 7 to 15. It cannot
+give Parliament a power that belongs to a province. A rule on a provincial matter may
+still stand if it is closely enough connected to a valid federal law.
+
+| Theorem | What Lean checks |
+| --- | --- |
+| `conditional_permission_can_limit` | Permission to speak can leave a publication banned. |
+| `different_proceedings` | Section 11 covers prosecution but can leave a civil penalty out. |
+| `part_two_exclusion_possible` | Evidence linked by context to a storage breach can be excluded. |
+| `ancillary_validity` | A federal law may cover a closely linked provincial matter. |
+| `federalism_survives` | An override cannot fix a lack of federal power. |
+| `notice_window` | With both usual deadlines, a provider must give notice by day 14. |
+| `disclosure_only` | A bad disclosure decision can fall without cancelling the order. |
+| `regulation_alone_falls` | A seven-month rule fails while the law allowing six months stands. |
+| `tailored_first` | A court keeps the rest of a law when a narrower remedy works. |
 
 ### Scope and sources
 
-The model assumes proper execution and tests the law limb of *Collins*. It treats a judge's
-order as valid prior approval and retention as lacking individual approval. A location field
-alone decides nothing. Neither *Spencer* nor *Bykovets* supplies a retention rule. The
-*Tse* comparison concerns emergency interception of private communications. Applying it to
-urgent subscriber seizure or a secret order needs a further argument about accountability.
+The model tests the law allowing storage on a permitted category. It tests the actual
+regulation separately on the same facts. The model allows review of a regulation or order once
+made, even before it applies, if the dispute is ready. A later disclosure decision has
+its own review. We assume ordinary review for reasonableness and a serious enough error
+to justify relief. We count calendar days without holiday adjustments and use a 731-day
+ceiling for two years. We leave out inspections, foreign requests, public access to court
+proceedings and a full test of the presumption of innocence under section 11(d).
 
-Courts assess *Goodwin* factors, proportionality, statutory purpose, the nature of penalties,
-the weight of evidence under *Grant* and remedial choices. The model covers selected federal
-routes and one proposed publication. It assumes ordinary reasonableness review and material
-defects. Review dates use calendar days without holiday adjustments. It leaves out individual
-search conduct, foreign requests, inspections, the open court
-principle and a full section 11(d) analysis. Two years is approximated by a 731-day ceiling.
-The audit permits only `propext`, `Quot.sound` and `Classical.choice`.
+[Bill.lean](C22/Bill.lean) records the text. [Analysis.lean](C22/Analysis.lean) gives
+the examples. [Authorities.lean](C22/Authorities.lean) lists the cases and source checks.
+We checked the relevant passages in judgments except for the test in *Wigglesworth*.
+That case explains when a penalty counts as punishment for section 11. We checked that
+test through [Charterpedia][s11].
+Other useful summaries include the [wiretap case summary] and the [Court's brief] on
+how a province can ask its appeal court for an opinion.
 
-The source register records checks of relevant passages. For the core privacy dispute see
-[Spencer](https://decisions.scc-csc.ca/scc-csc/scc-csc/en/14233/1/document.do) at 66,
-[Bykovets](https://decisions.scc-csc.ca/scc-csc/scc-csc/en/20302/1/document.do) at 92 and
-[Reeves](https://decisions.scc-csc.ca/scc-csc/scc-csc/en/17405/1/document.do) at 29 to 31.
+To run the proofs and the [audit](C22/Audit.lean), install
+[elan](https://github.com/leanprover/elan) and run `lake build`. The audit checks all
+declarations in the [package](C22/). Only Lean's `propext`, `Quot.sound` and `Classical.choice`
+are allowed as basic assumptions.
 
-Secondary checks only were
-*Laroche*, *Collins*, *Hunter*, *Goodwin*, *Chehil*, *Tse*, *Irwin Toy*, *Oakes*,
-*Wigglesworth*, *Schachter*, *Edwards* and *Grant* through Charterpedia. For *Tse* we also
-used a [case summary](https://files.slaw.ca/cases/tse_2012-09-26.pdf). For *Oakes* we also
-checked the discussion in *Health Services*. We checked *Downtown Eastside* through
-*Council of Canadians with Disabilities* and the *Impact Assessment Act Reference* through
-the [Court's brief](https://www.scc-csc.ca/judgments-jugements/cb/2023/40195/).
+Two AI reviewers found errors in earlier versions. Those errors were fixed.
+No lawyer has reviewed it.
 
-Two AI reviewers (GPT and Gemini) tested the first version with Lean counterexamples.
-The model was rewritten to fix what they found. No lawyer has reviewed it.
+[s11]: https://www.justice.gc.ca/eng/csj-sjc/rfc-dlc/ccrf-ccdl/check/art11.html
+[Spencer]: https://decisions.scc-csc.ca/scc-csc/scc-csc/en/14233/1/document.do
+[Bykovets]: https://decisions.scc-csc.ca/scc-csc/scc-csc/en/20302/1/document.do
+[Reeves]: https://decisions.scc-csc.ca/scc-csc/scc-csc/en/17405/1/document.do
+[wiretap case summary]: https://files.slaw.ca/cases/tse_2012-09-26.pdf
+[Court's brief]: https://www.scc-csc.ca/judgments-jugements/cb/2023/40195/
 
 ## The two sides
 

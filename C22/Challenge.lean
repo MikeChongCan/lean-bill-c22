@@ -18,9 +18,11 @@ inductive Route
   invalid (section 52(1)). -/
   | declaration
   /-- Judicial review of a Part 2 regulation, order or decision in the Federal Court. -/
-  | federalCourtReview
-  /-- An accused person challenges the validity of a Part 1 power that produced evidence against
-  them. To exclude evidence under section 24(2), the accused must also show a breach of their *own*
+  | saaiaReview
+  | csisFederalCourt
+  | codeJudge
+  /-- The accused challenges a charge or the source of evidence.
+  To exclude evidence under section 24(2), the accused must also show a breach of their *own*
   rights (Authority.edwards). See Remedy. -/
   | criminalCase
   deriving DecidableEq, Repr
@@ -39,49 +41,133 @@ structure Claimant where
 def Claimant.HasStanding (c : Claimant) : Prop :=
   c.directlyAffected ∨ c.publicInterestStanding
 
-/-- Facts about one case on one day. -/
+inductive Guarantee where
+  | privacy | speech | fundamentalJustice | fairTrial
+
+/-- Authority.wittwer 21. Assess the entire chain of events. -/
+structure Evidence where
+  usedAgainstAccused : Prop := False
+  producedByPower : Prop := False
+  causal : Prop := False
+  temporal : Prop := False
+  contextual : Prop := False
+  remoteOrTenuous : Prop := False
+
+def Evidence.Connected (e : Evidence) : Prop :=
+  e.usedAgainstAccused ∧ (e.causal ∨ e.temporal ∨ e.contextual) ∧ ¬ e.remoteOrTenuous
+
+/-- Facts for a written provider application after receipt of a demand. -/
+structure DemandApplication where
+  businessDaysSinceReceipt : Nat
+  beforeConfirmationDue : Prop
+  priorServiceAndFormNotice : Prop
+  officerNotifiedBeforeDue : Prop
+  inReceivingDistrict : Prop
+
+/-- The provider is the claimant when the claimant is a provider. Disclosure
+concerns this provider's order. The context tests the enabling statute, while
+the actual instrument can go beyond it. -/
 structure Case where
   timeline : Timeline
   today : Day
+  provider : ProviderStatus
+  instrument : Instrument
+  disclosure : Disclosure := ⟨False, False, none⟩
   claimant : Claimant
-  measure : Measure
-  /-- The court finds that the case is not too early or too hypothetical. -/
+  context : Context
+  scope : context.WithinStatute
   ripe : Prop
-  federalCabinetRefers : Prop
-  provincialCabinetRefers : Prop
-  /-- There is a Part 2 regulation, order or decision to review. -/
-  actToReview : Prop
-  /-- SAAIA 17(1): at least 15 days before it applies, the provider gave the Minister written
-  notice with a copy of the notice of application. -/
-  writtenNoticeWithCopy : Option Day
-  /-- Section 17 names orders and decisions. Classification of regulations is open. -/
-  noticeApplies : Prop
-  /-- *Federal Courts Act*, s. 18.1(2): the case meets the 30-day limit for decisions, has an
-  extension, or the limit does not apply. -/
-  communicated : Option Day
-  extendedOrExempt : Prop
-  /-- The power produced evidence that is used against the claimant in a criminal case. -/
-  evidenceUsedAgainstClaimant : Prop
+  federalCabinetRefers : Prop := False
+  provincialCabinetRefers : Prop := False
+  writtenNoticeWithCopy : Option Day := none
+  regulationNoticeApplies : Prop := False
+  communicated : Option Day := none
+  extendedOrExempt : Prop := False
+  evidence : Guarantee → Evidence := fun _ => {}
+  /-- The proceeding for the particular Part 2 provision being challenged. -/
+  proceeding : Option Proceeding := none
+  demand : Option DemandApplication := none
 
-def Case.noticeGiven (c : Case) : Prop :=
-  ∃ day, c.writtenNoticeWithCopy = some day ∧ day + 15 ≤ c.today
+def Case.measure (k : Case) := k.context.measure
 
-/-- Assume ordinary calendar days. A decision yet to be communicated has
-not started the clock. Ripeness remains a separate question. -/
-def Case.inTime (c : Case) : Prop :=
-  c.extendedOrExempt ∨ c.communicated = none ∨
-    ∃ day, c.communicated = some day ∧ day ≤ c.today ∧ c.today ≤ day + 30
+/-- For retention, review the provider's regulation or order. For capabilities,
+review its order. For secrecy, review its section 15 decision. -/
+inductive Target where
+  | regulation (r : Regulation)
+  | order (o : MinisterialOrder)
+  | disclosure (o : MinisterialOrder) (d : DisclosureDecision)
 
-/-- When a court can hear the case by each route. -/
-def Case.CanBeHeard (c : Case) : Route → Prop
-  | .federalReference => c.federalCabinetRefers
-  | .provincialReference => c.provincialCabinetRefers
-  | .declaration => c.timeline.Enacted c.today ∧ c.claimant.HasStanding ∧ c.ripe
-  | .federalCourtReview =>
-      c.measure.part = .two ∧ c.timeline.PartTwoInForce c.today ∧ c.actToReview ∧
-        c.claimant.HasStanding ∧ c.ripe ∧ c.inTime ∧
-        (c.claimant.isProvider → c.noticeApplies → c.noticeGiven)
+def Case.target (k : Case) : Option Target := do
+  match k.context, k.instrument with
+  | .retention _, .regulation => return .regulation (← k.provider.regulation)
+  | .retention _, .order =>
+    let o ← k.provider.order
+    let .retain _ := o.duty | none
+    return .order o
+  | .capability, .order =>
+    let o ← k.provider.order
+    let .capability := o.duty | none
+    return .order o
+  | .secrecy, .order => return .disclosure (← k.provider.order) (← k.disclosure.decision)
+  | _, _ => none
+
+def Target.made : Target → Day
+  | .regulation r => r.made
+  | .order o => o.made
+  | .disclosure _ d => d.made
+
+def Target.NeedsNotice (t : Target) (k : Case) : Prop :=
+  match t with
+  | .regulation _ => k.regulationNoticeApplies
+  | _ => True
+
+/-- SAAIA 17(1) and Interpretation Act 27(1). Exclude both end days.
+Require an existing target. Assume ordinary days without holiday adjustments. -/
+def Case.noticeGiven (k : Case) (made : Day) : Prop :=
+  ∃ day, k.writtenNoticeWithCopy = some day ∧ made ≤ day ∧ day + 16 ≤ k.today
+
+/-- Federal Courts Act 18.1(2) and Interpretation Act 27(2),(5).
+Exclude the communication day when counting the 30 days. -/
+def Case.inTime (k : Case) (made : Day) : Prop :=
+  ∀ start, k.communicated = some start →
+    made ≤ start ∧ start ≤ k.today ∧ (k.extendedOrExempt ∨ k.today ≤ start + 30)
+
+/-- A made instrument can be challenged before it applies if the court finds
+the dispute ripe. Assume Part 2 was in force when it was made. -/
+def Case.Reviewable (k : Case) (t : Target) : Prop :=
+  k.target = some t ∧ k.timeline.PartTwoInForce t.made ∧ t.made ≤ k.today ∧
+  (match t with
+    | .disclosure o d => k.timeline.PartTwoInForce o.made ∧ o.made ≤ d.made
+    | _ => True) ∧
+  k.claimant.HasStanding ∧ k.ripe ∧ k.inTime t.made ∧
+  (k.claimant.isProvider → t.NeedsNotice k → k.noticeGiven t.made) ∧
+  (∀ day, k.writtenNoticeWithCopy = some day → t.made ≤ day ∧ day ≤ k.today)
+
+/-- Code 487.0121(8)-(9) and CSIS Act 20.23 with Form 0.2. -/
+def Case.CanBeHeard (k : Case) : Route → Prop
+  | .federalReference => k.federalCabinetRefers
+  | .provincialReference => k.provincialCabinetRefers
+  | .declaration => k.timeline.Enacted k.today ∧ k.claimant.HasStanding ∧ k.ripe
+  | .saaiaReview => ∃ t, k.Reviewable t
+  | .csisFederalCourt =>
+    k.measure = .csisDemand ∧ k.timeline.PartOneInForce k.today ∧ k.claimant.isProvider ∧
+      ∃ a, k.demand = some a ∧ a.businessDaysSinceReceipt ≤ 5 ∧
+        a.beforeConfirmationDue ∧ a.priorServiceAndFormNotice
+  | .codeJudge =>
+    k.measure = .confirmationDemand ∧ k.timeline.PartOneInForce k.today ∧ k.claimant.isProvider ∧
+      ∃ a, k.demand = some a ∧ a.businessDaysSinceReceipt ≤ 5 ∧
+        a.officerNotifiedBeforeDue ∧ a.inReceivingDistrict
   | .criminalCase =>
-      c.measure.part = .one ∧ c.timeline.PartOneInForce c.today ∧ c.evidenceUsedAgainstClaimant
+    match k.measure.part with
+    | .one => k.timeline.PartOneInForce k.today ∧
+        ∃ g, (k.evidence g).usedAgainstAccused ∧ (k.evidence g).producedByPower
+    | .two => k.timeline.PartTwoInForce k.today ∧
+        (k.proceeding = some .prosecution41 ∨ ∃ g, (k.evidence g).Connected)
+
+theorem part_two_criminal (k : Case) (part : k.measure.part = .two)
+    (active : k.timeline.PartTwoInForce k.today)
+    (basis : k.proceeding = some .prosecution41 ∨ ∃ g, (k.evidence g).Connected) :
+    k.CanBeHeard .criminalCase := by
+  simp [Case.CanBeHeard, part, active, basis]
 
 end C22
