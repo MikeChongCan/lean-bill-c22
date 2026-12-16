@@ -1,6 +1,6 @@
 # Bill C-22 in short
 
-**English** | [Español](README.es.md) | [Français](README.fr.md) | [繁體中文](README.zh-Hant.md) | [简体中文](README.zh.md)
+[TL;DR](README-TLDR.md) | **English** | [Español](README.es.md) | [Français](README.fr.md) | [繁體中文](README.zh-Hant.md) | [简体中文](README.zh.md)
 
 A short, sourced brief on Canada's Bill C-22, the *Lawful Access Act, 2026*. It starts from two X posts and checks them against the records of Parliament. It also has a [Lean 4 model](#the-lean-model) of the bill and of the constitutional tests that a court would apply.
 

@@ -1,6 +1,6 @@
 # El proyecto de ley C-22 en breve
 
-[English](README.md) | **Español** | [Français](README.fr.md) | [繁體中文](README.zh-Hant.md) | [简体中文](README.zh.md)
+[TL;DR](README-TLDR.md) | [English](README.md) | **Español** | [Français](README.fr.md) | [繁體中文](README.zh-Hant.md) | [简体中文](README.zh.md)
 
 Un resumen breve y con fuentes sobre el proyecto de ley C-22 de Canadá, la *Ley de Acceso Legal de 2026* (*Lawful Access Act, 2026*). Parte de dos publicaciones en X y las contrasta con los registros del Parlamento. También incluye un [modelo en Lean 4](#el-modelo-en-lean) del proyecto y de las pruebas constitucionales que aplicaría un tribunal.
 

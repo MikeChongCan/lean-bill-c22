@@ -1,6 +1,6 @@
 # C-22 法案速览
 
-[English](README.md) | [Español](README.es.md) | [Français](README.fr.md) | [繁體中文](README.zh-Hant.md) | **简体中文**
+[TL;DR](README-TLDR.md) | [English](README.md) | [Español](README.es.md) | [Français](README.fr.md) | [繁體中文](README.zh-Hant.md) | **简体中文**
 
 这里简要介绍加拿大 C-22 法案，即《2026 年合法访问法》（*Lawful Access Act, 2026*），并附有资料来源。内容从两条 X 帖子出发，并逐条对照议会记录核实。文中还有该法案以及法院会采用的宪法检验标准的 [Lean 4 模型](#lean-模型)。
 
