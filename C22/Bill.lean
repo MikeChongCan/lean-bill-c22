@@ -36,8 +36,16 @@ def Timeline.PartTwoInForce (t : Timeline) (today : Day) : Prop :=
 
 /-! ## Metadata retention (SAAIA sections 5 to 12) -/
 
+/-- Features of the data in the particular transaction. The link is to observed
+anonymous activity. Location alone carries no automatic legal consequence here. -/
+structure Information where
+  includesIP : Bool
+  linksActivity : Bool
+  showsLocation : Bool
+
 /-- A rule that tells a provider to keep a category of metadata. -/
 structure RetentionRule where
+  data : Information
   months : Nat
   /-- SAAIA 5(2)(d): the period is reasonable. -/
   reasonablePeriod : Prop
@@ -59,7 +67,7 @@ structure Regulation where
   factorsConsidered : Prop
   /-- SAAIA 5(4.1): cabinet is satisfied that the category and all its elements are essential. -/
   categoryEssential : Prop
-  /-- SAAIA 5(5): to obey this rule, the provider would have to introduce a systemic vulnerability, or
+  /-- SAAIA 5(5): compliance would introduce a systemic vulnerability, or the provider
   could not fix one. Then it does not have to obey it. -/
   needsSystemicVulnerability : Prop
 
@@ -90,7 +98,7 @@ structure MinisterialOrder where
   committeeRequested : Prop
   /-- The committee was consulted, and the Intelligence Commissioner received its material. -/
   committeeConsulted : Prop
-  /-- SAAIA 7(5): to obey this rule, the provider would have to introduce a systemic vulnerability, or
+  /-- SAAIA 7(5): compliance would introduce a systemic vulnerability, or the provider
   could not fix one. Then it does not have to obey it. -/
   needsSystemicVulnerability : Prop
 
@@ -143,7 +151,7 @@ inductive Measure
   /-- *CSIS Act* 20.22: the same kind of demand, made by CSIS. -/
   | csisDemand
   /-- *Criminal Code* 487.0142: a judge orders production of subscriber information. In this model:
-  information that links a person to online activity, as in *Spencer*. -/
+  the specific information varies by request. -/
   | subscriberOrder
   /-- *Criminal Code* 487.11(b): police seize that information without an order, when the conditions
   for an order exist but urgency makes it impracticable to get one. -/
@@ -170,7 +178,6 @@ def Measure.part : Measure → BillPart
 inductive Threshold
   | noExpressSuspicion
   | reasonableSuspicion
-  | reasonableBelief
   deriving DecidableEq, Repr
 
 /-- Who must approve before the power is used on a specific person. -/
@@ -199,5 +206,54 @@ def Measure.safeguards : Measure → Option Safeguards
   | .metadataRetention => some ⟨.noPriorApproval, .noExpressSuspicion⟩
   | .accessCapability => none
   | .orderSecrecy => none
+
+/-- SAAIA 5(6) and 7(1). Neither route itself authorizes customer data access. -/
+inductive Instrument where
+  | regulation | order
+
+def Instrument.grantsAccess : Instrument → Bool
+  | .regulation | .order => false
+
+/-- Match the operative duty to the challenged category and instrument. -/
+def ProviderStatus.Compelled (p : ProviderStatus) (t : Timeline) (day : Day)
+    (r : RetentionRule) (kind : Instrument) : Prop :=
+  t.PartTwoInForce day ∧
+    match kind with
+    | .regulation => p.RetainByRegulation day ∧ ∃ x, p.regulation = some x ∧ x.rule = r
+    | .order => p.RetainByOrder day ∧ ∃ x, p.order = some x ∧ x.rule = r
+
+/-- The specific provisions examined for later notice to the data subject.
+Neither Code 487.11(b) nor SAAIA 14 mandates it. Other laws are outside this lookup. -/
+def Measure.laterNotice : Measure → Option Bool
+  | .urgentSeizure | .orderSecrecy => some false
+  | _ => none
+
+/-- SAAIA 14 and 15. Consider disclosure of the fact of a section 7 order. -/
+structure Disclosure where
+  order : MinisterialOrder
+  permittedByOrder : Prop
+  otherwisePermitted : Prop
+  authorizationRequested : Prop
+  ministerBalanced : Prop
+  authorized : Prop
+
+/-- SAAIA 14(c). This covers past orders too. -/
+def Disclosure.Barred (d : Disclosure) : Prop :=
+  ¬ (d.permittedByOrder ∨ d.otherwisePermitted ∨ d.authorized)
+
+/-- SAAIA 7(1.1) to (1.3) and 15(2.1). Assume a decision on any request. -/
+def Disclosure.Balanced (d : Disclosure) : Prop :=
+  d.order.disclosureHandled ∧ (d.authorizationRequested → d.ministerBalanced)
+
+/-- Alternative proceedings for a breach of section 14. -/
+inductive Proceeding
+  | prosecution41
+  | violation29
+
+/-- SAAIA 41(1)(a) and (2) impose a summary conviction fine.
+Sections 28 and 29 provide a compliance penalty. -/
+def Proceeding.summaryConviction : Proceeding → Bool
+  | .prosecution41 => true
+  | .violation29 => false
 
 end C22

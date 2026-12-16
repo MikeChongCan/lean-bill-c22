@@ -1,4 +1,4 @@
-import C22.Challenge
+import C22.Administrative
 
 /-!
 # Results
@@ -36,11 +36,16 @@ theorem post_claim_does_not_follow :
   no_retention_without_cabinet_order assentOnly rfl 180 uncovered
     (h assentOnly uncovered ⟨0, rfl, by decide⟩)
 
+def ipRule : RetentionRule := ⟨⟨true, false, false⟩, 6, True, false, false, false⟩
+
+def covered : ProviderStatus :=
+  ⟨True, some ⟨ipRule, 150, True, True, False⟩, none, False, False⟩
+
 /-- But storage by day 180 is possible, if cabinet starts Part 2 and makes a regulation in time. -/
 theorem retention_by_day_180_is_possible :
     ∃ (t : Timeline) (p : ProviderStatus), MustRetain t 180 p :=
   ⟨⟨some 0, some 100⟩,
-    ⟨True, some ⟨⟨6, True, false, false, false⟩, 150, True, True, False⟩, none, False, False⟩,
+    covered,
     ⟨0, 100, rfl, rfl, by decide, by decide⟩,
     .inl ⟨trivial, id, id, _, rfl,
       ⟨⟨by decide, trivial, rfl, rfl, rfl⟩, trivial, trivial⟩, by decide, id⟩⟩
@@ -63,117 +68,9 @@ theorem order_ends_within_two_years (o : MinisterialOrder) (h : o.MeetsAct) (tod
 /-- Four of the seven modelled measures take or store personal information with no judge in advance.
 If a court finds that one of them is a search, the government must show that it is reasonable. -/
 theorem government_must_justify_iff (m : Measure) :
-    (∃ s, m.safeguards = some s ∧ s.burden .reasonableness = .government) ↔
+    (∃ s, m.safeguards = some s ∧ s.onus = .government) ↔
       m = .confirmationDemand ∨ m = .csisDemand ∨ m = .urgentSeizure ∨ m = .metadataRetention := by
-  cases m <;> simp [Measure.safeguards, Safeguards.burden]
-
-/-! ## 3. What each dispute turns on -/
-
-/-- **Retention.** If retention is within federal power and does not limit expression, the result
-turns exactly on section 8 and section 1. -/
-theorem retention_turns_on_section_eight (f : Findings)
-    (power : f.withinFederalPowers .metadataRetention)
-    (noExpression : ¬ f.limitsExpression .metadataRetention) :
-    f.Inconsistent .metadataRetention ↔
-      f.privacyExpectation .metadataRetention ∧ f.stateIntrusion .metadataRetention ∧
-        ¬ f.lawReasonable .metadataRetention ∧
-        ¬ (f.oakes .searchAndSeizure .metadataRetention).Justified := by
-  constructor
-  · rintro (h | ⟨r, hi, hj⟩)
-    · exact absurd power h
-    · cases r with
-      | expression => exact absurd hi noExpression
-      | searchAndSeizure => exact ⟨hi.1, hi.2.1, hi.2.2, hj⟩
-  · rintro ⟨hp, hs, hl, hj⟩
-    exact .inr ⟨.searchAndSeizure, ⟨hp, hs, hl⟩, hj⟩
-
-/-- **Secrecy.** Under the premises, and if secrecy is within federal power, the result turns
-exactly on section 1. The model leaves out the link between secrecy and section 8 notice
-(*R. v. Tse*, 2012 SCC 16) and the open court principle. -/
-theorem secrecy_turns_on_section_one (f : Findings) (law : f.Premises)
-    (power : f.withinFederalPowers .orderSecrecy) :
-    f.Inconsistent .orderSecrecy ↔ ¬ (f.oakes .expression .orderSecrecy).Justified := by
-  constructor
-  · rintro (h | ⟨r, hi, hj⟩)
-    · exact absurd power h
-    · cases r with
-      | expression => exact hj
-      | searchAndSeizure => exact absurd rfl (law.searchNeedsInformation _ hi.2.1)
-  · exact fun h => .inr ⟨.expression, law.secrecyLimitsExpression, h⟩
-
-/-! ## 4. "Is it legal?" The premises do not decide it
-
-These results are about this model. They show that its premises are too weak to give an answer.
-They do not prove that Canadian law as a whole gives no answer, and they say nothing about which
-outcome is more likely. -/
-
-def allJustified : Oakes := ⟨True, True, True, True, True⟩
-
-/-- Section 1 fails at minimal impairment. -/
-def notMinimal : Oakes := ⟨True, True, True, False, True⟩
-
-/-- A court that accepts the government's case: storage by a company is not a search by the state,
-and the other powers are reasonable. -/
-def governmentWins : Findings where
-  withinFederalPowers _ := True
-  privacyExpectation _ := True
-  stateIntrusion m := m ≠ .metadataRetention ∧ m.safeguards ≠ none
-  lawReasonable _ := True
-  limitsExpression m := m = .orderSecrecy
-  oakes _ _ := allJustified
-
-/-- A court that agrees on everything else, but finds that retention is an unreasonable seizure that
-section 1 does not save. -/
-def retentionFalls : Findings :=
-  { governmentWins with
-    stateIntrusion := fun m => m.safeguards ≠ none
-    lawReasonable := fun m => m ≠ .metadataRetention
-    oakes := fun r m =>
-      if r = .searchAndSeizure ∧ m = .metadataRetention then notMinimal else allJustified }
-
-theorem governmentWins_premises : governmentWins.Premises where
-  spencer := by rintro m (rfl | rfl) <;> simp [governmentWins, Measure.safeguards]
-  searchNeedsInformation _ h := h.2
-  secrecyLimitsExpression := rfl
-  criminalProcedure _ _ := trivial
-
-theorem retentionFalls_premises : retentionFalls.Premises where
-  spencer := by
-    rintro m (rfl | rfl) <;> simp [retentionFalls, governmentWins, Measure.safeguards]
-  searchNeedsInformation _ h := h
-  secrecyLimitsExpression := rfl
-  criminalProcedure _ _ := trivial
-
-theorem allJustified_justified : allJustified.Justified :=
-  ⟨trivial, trivial, trivial, trivial, trivial⟩
-
-theorem governmentWins_upholds_all (m : Measure) : ¬ governmentWins.Inconsistent m := by
-  rintro (h | ⟨_, _, hj⟩)
-  · exact h trivial
-  · exact hj allJustified_justified
-
-theorem retentionFalls_only_retention (m : Measure) :
-    retentionFalls.Inconsistent m ↔ m = .metadataRetention := by
-  constructor
-  · rintro (h | ⟨r, _, hj⟩)
-    · exact absurd trivial h
-    · by_cases hm : m = .metadataRetention
-      · exact hm
-      · exact absurd (by simpa [retentionFalls, hm] using allJustified_justified) hj
-  · rintro rfl
-    refine .inr ⟨.searchAndSeizure,
-      ⟨trivial, by simp [retentionFalls, Measure.safeguards], fun h => h rfl⟩, ?_⟩
-    simp [retentionFalls, notMinimal, Oakes.Justified]
-
-/-- **The premises fit both outcomes:** every measure survives, or only retention falls. So the
-answer depends on findings that a court must make. -/
-theorem premises_do_not_decide :
-    (∃ f : Findings, f.Premises ∧ ∀ m, ¬ f.Inconsistent m) ∧
-      ∃ f : Findings, f.Premises ∧ ∀ m, f.Inconsistent m ↔ m = .metadataRetention :=
-  ⟨⟨_, governmentWins_premises, governmentWins_upholds_all⟩,
-    ⟨_, retentionFalls_premises, retentionFalls_only_retention⟩⟩
-
-/-! ## 5. "Can we sue?" -/
+  cases m <;> simp [Measure.safeguards, Safeguards.onus]
 
 /-- Before royal assent there is no law to strike down, so no claim for a declaration. -/
 theorem no_declaration_before_assent (c : Case) (h : ¬ c.timeline.Enacted c.today) :
@@ -185,22 +82,194 @@ theorem part_one_not_in_federal_court_review (c : Case) (h : c.measure.part = .o
   rintro ⟨h', _⟩
   simp [h] at h'
 
-/-- **One path to a win against retention.** It is sufficient, not necessary: a challenger can also
-win on federal powers, on expression, or on another step of *Oakes*. The challenger must show
-standing, `privacy` and `seizure`. The government must defend reasonableness and section 1. -/
-theorem one_path_to_win (c : Case) (f : Findings)
-    (target : c.measure = .metadataRetention)
-    (enacted : c.timeline.Enacted c.today)
-    (standing : c.claimant.HasStanding)
-    (ripe : c.ripe)
-    (privacy : f.privacyExpectation .metadataRetention)
-    (seizure : f.stateIntrusion .metadataRetention)
-    (unreasonable : ¬ f.lawReasonable .metadataRetention)
-    (notMinimal : ¬ (f.oakes .searchAndSeizure .metadataRetention).minimalImpairment) :
-    c.DeclarationWins f := by
-  refine ⟨⟨enacted, standing, ripe⟩, ?_⟩
-  rw [target]
-  exact .inr ⟨.searchAndSeizure, ⟨privacy, seizure, unreasonable⟩,
-    fun j => notMinimal j.2.2.2.1⟩
+/-- When the other grounds fail, exactly these four proof conditions decide
+the challenge. An empty government record alone does not establish a search. -/
+theorem retention_turns_on_section_eight (m : Merits) (r : RetentionRule)
+    (power : m.division.Valid .metadataRetention)
+    (other : ∀ g, g ≠ .privacy → ¬ m.Violates (.retention r) g) :
+    m.Inconsistent (.retention r) ↔
+      m.decision.record.proved .challenger .expectation (.retention r) ∧
+      m.decision.record.proved .challenger .intrusion (.retention r) ∧
+      ¬ m.decision.record.proved .government .reasonable (.retention r) ∧
+      ¬ m.decision.record.proved .government (.justification .privacy) (.retention r) := by
+  have only : m.Inconsistent (.retention r) ↔ m.Violates (.retention r) .privacy := by
+    constructor
+    · rintro (bad | ⟨g, h⟩)
+      · exact absurd power bad
+      · by_cases eq : g = .privacy
+        · exact eq ▸ h
+        · exact absurd h (other g eq)
+    · exact fun h => .inr ⟨_, h⟩
+  rw [only]
+  simp [Merits.Violates, Merits.Infringes, Record.SectionEight, Record.Search,
+    Record.Unreasonable, Context.measure, Measure.safeguards, Safeguards.onus,
+    Record.Unsaved, and_assoc]
+
+theorem reeves_infringement (d : Decision) (r : RetentionRule)
+    (privacy : RetentionPrivacy d.record) (theory : ReevesTheory d.facts d.record)
+    (ip : r.data.includesIP = true) (forced : d.facts.compelledPreservation r)
+    (purpose : d.facts.investigativePurpose r) (control : d.facts.lossOfControl r)
+    (excess : d.facts.inordinateInnocents (.retention r)) :
+    d.record.SectionEight (.retention r) :=
+  warrantless _ _ ⟨.noPriorApproval, .noExpressSuspicion⟩ rfl rfl
+    ⟨privacy r (.inl ip), theory r forced purpose control⟩ (d.law.reliability _ excess)
+
+theorem reeves_violation (m : Merits) (r : RetentionRule)
+    (privacy : RetentionPrivacy m.decision.record)
+    (theory : ReevesTheory m.decision.facts m.decision.record)
+    (ip : r.data.includesIP = true) (forced : m.decision.facts.compelledPreservation r)
+    (purpose : m.decision.facts.investigativePurpose r)
+    (control : m.decision.facts.lossOfControl r)
+    (excess : m.decision.facts.inordinateInnocents (.retention r))
+    (unsaved : m.decision.record.Unsaved .privacy (.retention r)) :
+    m.Violates (.retention r) .privacy :=
+  ⟨reeves_infringement _ _ privacy theory ip forced purpose control excess, unsaved⟩
+
+theorem one_path_to_win (k : Case) (m : Merits) (r : RetentionRule)
+    (target : k.measure = .metadataRetention) (heard : k.CanBeHeard .declaration)
+    (privacy : RetentionPrivacy m.decision.record)
+    (theory : ReevesTheory m.decision.facts m.decision.record)
+    (ip : r.data.includesIP = true) (forced : m.decision.facts.compelledPreservation r)
+    (purpose : m.decision.facts.investigativePurpose r)
+    (control : m.decision.facts.lossOfControl r)
+    (excess : m.decision.facts.inordinateInnocents (.retention r))
+    (unsaved : m.decision.record.Unsaved .privacy (.retention r)) :
+    k.DeclarationWins m (.retention r) :=
+  ⟨target, heard, .inr ⟨.privacy,
+    reeves_violation m r privacy theory ip forced purpose control excess unsaved⟩⟩
+
+theorem storage_no_search (d : Decision) (r : RetentionRule)
+    (theory : StorageTheory d.facts d.record) (stored : d.facts.privateStorage r) :
+    ¬ d.record.Search (.retention r) := by
+  have separate : (d.facts.instrument r).grantsAccess = false := by
+    cases d.facts.instrument r <;> rfl
+  exact fun h => d.record.exclusive _ _ (theory r stored separate) h.2
+
+theorem theories_conflict (d : Decision) (r : RetentionRule)
+    (forced : d.facts.compelledPreservation r) (purpose : d.facts.investigativePurpose r)
+    (control : d.facts.lossOfControl r) (stored : d.facts.privateStorage r)
+    (challenger : ReevesTheory d.facts d.record) (government : StorageTheory d.facts d.record) :
+    False := by
+  have separate : (d.facts.instrument r).grantsAccess = false := by
+    cases d.facts.instrument r <;> rfl
+  exact d.record.exclusive _ _ (government r stored separate)
+    (challenger r forced purpose control)
+
+/-- Only bundled decisions carry these guarantees. -/
+theorem binding_limits (d : Decision) (c : Context)
+    (bad : d.facts.unreviewableDiscretion c ∨ d.facts.inordinateInnocents c) :
+    ¬ d.record.proved .government .reasonable c :=
+  bad.elim (d.law.review c) (d.law.reliability c)
+
+theorem police_link (d : Decision) (c : Context) (i : Information)
+    (request : c.policeRequest = some i) (link : i.linksActivity = true) :
+    d.record.Search c ∧ ¬ d.record.proved .government .intrusion c :=
+  let h := d.law.spencer c i request link
+  ⟨h, fun p => d.record.exclusive _ _ p h.2⟩
+
+theorem emergency_interception (d : Decision) :
+    ¬ d.evaluation.interceptionReasonable ⟨False, False⟩ :=
+  d.law.tse _ id id
+
+/-! ## Consistency on a common record of facts -/
+
+def commonFacts : Facts where
+  unreviewableDiscretion _ := False
+  inordinateInnocents c := c.measure = .metadataRetention
+  provider := covered
+  timeline := ⟨some 0, some 100⟩
+  day := 180
+  instrument _ := .regulation
+  investigativePurpose _ := True
+  lossOfControl _ := True
+  privateStorage _ := True
+  noOtherAccountability _ := False
+
+theorem example_compelled : commonFacts.compelledPreservation ipRule :=
+  ⟨⟨0, 100, rfl, rfl, by decide, by decide⟩,
+    ⟨trivial, id, id, _, rfl, ⟨⟨by decide, trivial, rfl, rfl, rfl⟩,
+      trivial, trivial⟩, by decide, id⟩, _, rfl, rfl⟩
+
+/-- Only the intrusion proof for retention differs. -/
+def sampleRecord (taking : Bool) : Record where
+  proved
+    | .challenger, .expectation, c => c.measure = .metadataRetention ∨ c.policeRequest.isSome
+    | .challenger, .intrusion, c =>
+        (c.measure = .metadataRetention ∧ taking = true) ∨ c.policeRequest.isSome
+    | .government, .intrusion, c => c.measure = .metadataRetention ∧ taking = false
+    | _, _, _ => False
+  exclusive := by
+    intro q c
+    cases q <;> cases c <;> cases taking <;> simp [Context.measure, Context.policeRequest]
+
+def sampleDecision (taking : Bool) : Decision where
+  facts := commonFacts
+  record := sampleRecord taking
+  evaluation := ⟨fun i => i.laterNotice, fun _ _ => True, fun _ _ => False, fun _ _ => True⟩
+  law := {
+    spencer := by
+      intro c i h _
+      simp [Record.Search, sampleRecord, h]
+    bykovets := by
+      intro c i h _
+      simp [Record.Search, sampleRecord, h]
+    review := fun _ _ => id
+    reliability := fun _ _ => id
+    tse := fun _ h _ => h
+    oakes := fun _ _ h => False.elim h
+  }
+
+def sampleMerits (taking : Bool) : Merits where
+  decision := sampleDecision taking
+  division := ⟨fun _ => .otherFederal, fun _ => False, fun _ => False⟩
+  speech _ := ⟨False, False, False, False⟩
+  deprivation _ := ⟨False, False, False, False, False⟩
+  charge _ := ⟨.violation29, False, False, False⟩
+
+theorem storage_survives (r : RetentionRule) :
+    ¬ (sampleMerits false).Inconsistent (.retention r) := by
+  rintro (bad | ⟨g, h, _⟩)
+  · exact bad trivial
+  · cases g with
+    | privacy =>
+      exact storage_no_search (sampleDecision false) r
+        (fun _ _ _ => ⟨rfl, rfl⟩) trivial h.1
+    | speech => exact h.1
+    | fundamentalJustice => exact h.1
+    | fairTrial => exact h.2
+
+theorem premises_do_not_decide :
+    (∃ m : Merits, m.decision.facts = commonFacts ∧ RetentionPrivacy m.decision.record ∧
+      ReevesTheory m.decision.facts m.decision.record ∧ m.Inconsistent (.retention ipRule)) ∧
+    (∃ m : Merits, m.decision.facts = commonFacts ∧ RetentionPrivacy m.decision.record ∧
+      StorageTheory m.decision.facts m.decision.record ∧ ¬ m.Inconsistent (.retention ipRule)) := by
+  have privacy (b) : RetentionPrivacy (sampleDecision b).record := fun _ _ => .inl rfl
+  have theory : ReevesTheory commonFacts (sampleDecision true).record :=
+    fun _ _ _ _ => .inl ⟨rfl, rfl⟩
+  exact ⟨⟨sampleMerits true, rfl, privacy true, theory, .inr ⟨.privacy,
+    reeves_infringement (sampleDecision true) ipRule (privacy true) theory rfl example_compelled
+      trivial trivial rfl, id⟩⟩,
+    ⟨sampleMerits false, rfl, privacy false, fun _ _ _ => ⟨rfl, rfl⟩, storage_survives ipRule⟩⟩
+
+/-- The two theories really do disagree on the example, even though each
+is consistent with the constraints on the same statutory and factual inputs. -/
+theorem common_facts_conflict (d : Decision) (h : d.facts = commonFacts) :
+    ¬ (ReevesTheory d.facts d.record ∧ StorageTheory d.facts d.record) := by
+  rintro ⟨a, b⟩
+  apply theories_conflict d ipRule _ _ _ _ a b
+  · rw [h]
+    exact example_compelled
+  all_goals rw [h]; exact trivial
+
+theorem regulation_alone_falls :
+    ∃ (k : Case) (r : Regulation) (v : Review),
+      v.RegulationFalls k r ∧ ¬ (sampleMerits false).Inconsistent (.retention r.rule) := by
+  let k : Case := ⟨⟨some 0, some 0⟩, 20, ⟨True, False, True⟩, .metadataRetention,
+    True, False, False, True, some 0, True, some 0, False, False⟩
+  let r : Regulation := ⟨{ ipRule with months := 7 }, 0, True, True, False⟩
+  refine ⟨k, r, ⟨True, False, True⟩, excessive_period _ k r rfl ?_ (by decide),
+    storage_survives r.rule⟩
+  exact ⟨rfl, ⟨0, 0, rfl, rfl, by decide, by decide⟩, trivial, .inl trivial,
+    trivial, .inr (.inr ⟨0, rfl, by decide, by decide⟩), fun _ _ => ⟨0, rfl, by decide⟩⟩
 
 end C22
