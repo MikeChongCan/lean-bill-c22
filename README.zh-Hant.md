@@ -1,6 +1,6 @@
 # C-22 法案速覽
 
-[TL;DR](README-TLDR.md) | [English](README.md) | [Español](README.es.md) | [Français](README.fr.md) | **繁體中文** | [简体中文](README.zh.md)
+[TL;DR](README-TLDR.md) | [English](README.md) | [Español](README.es.md) | [Français](README.fr.md) | [한국어](README.ko.md) | **繁體中文** | [简体中文](README.zh.md)
 
 這份簡要說明附有資料來源，介紹加拿大 C-22 法案，即《2026 年合法存取法》（*Lawful Access Act, 2026*）。內容從兩則 X 貼文出發，並對照國會紀錄逐一查證。文中也有這項法案，以及法院會採用的憲法檢驗標準的 [Lean 4 模型](#lean-模型)。
 
