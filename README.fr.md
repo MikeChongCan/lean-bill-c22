@@ -1,6 +1,6 @@
 # Le projet de loi C-22 en bref
 
-[TL;DR](README-TLDR.md) | [English](README.md) | [Español](README.es.md) | **Français** | [繁體中文](README.zh-Hant.md) | [简体中文](README.zh.md)
+[TL;DR](README-TLDR.md) | [English](README.md) | [Español](README.es.md) | **Français** | [한국어](README.ko.md) | [繁體中文](README.zh-Hant.md) | [简体中文](README.zh.md)
 
 Un bref aperçu, avec sources, du projet de loi C-22 du Canada, la *Loi de 2026 sur l’accès légal* (*Lawful Access Act, 2026*). Il part de deux publications sur X et les vérifie à l’aide des documents du Parlement. Il comprend aussi un [modèle Lean 4](#le-modèle-lean) du projet de loi et des critères constitutionnels qu’un tribunal appliquerait.
 
